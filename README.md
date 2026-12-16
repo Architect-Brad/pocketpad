@@ -21,7 +21,7 @@ A **mobile-first code editor** that runs entirely in the browser — multi-tab e
 | **Shell** | xterm + WebSocket (Termux + `ttyd`) |
 | **Extras** | Document map, snippets, spell check, command palette, keyboard shortcuts sheet |
 | **Session** | Auto-save to IndexedDB (localStorage fallback) |
-| **Install** | PWA — Add to Home Screen on HTTPS |
+| **Install** | Full PWA: install prompt (menu + banner, iOS guidance), home-screen shortcuts (New / Run / Assistant / GitHub), **share-to-PocketPad** target, OS “Open with PocketPad” file handling, update prompt with icon badge, navigation preload + stale-while-revalidate modules, offline fallback page |
 
 ### Assistant tools
 

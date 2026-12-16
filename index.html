@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1e1f1b">
+<meta name="theme-color" content="#0e1013">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PocketPad">
 <meta name="description" content="PocketPad – mobile code editor. Zero-build PWA with run, GitHub, shell, file tree.">
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./logo.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>PocketPad</title>
 
 <!-- Local-first assets: vendor/* with CDN fallback (see vendor/README) -->
@@ -131,30 +131,30 @@ window.__ppLoadFallback = function(el) {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* PocketPad palette */
-  --npp-bg: #272822;
-  --npp-bg2: #1e1f1b;
-  --npp-bg3: #333430;
-  --npp-border: #454540;
-  --npp-border2: #5a5a52;
-  --npp-accent: #a6e22e;
-  --npp-accent2: #66d9e8;
-  --npp-text: #f8f8f2;
-  --npp-text2: #a0a097;
-  --npp-text3: #75715e;
-  --npp-tab-active: #272822;
-  --npp-tab-inactive: #1a1b18;
-  --npp-tab-hover: #2d2e29;
-  --npp-toolbar: #1e1f1b;
-  --npp-toolbar-btn: #2d2e29;
-  --npp-toolbar-btn-hover: #3d3e39;
-  --npp-toolbar-btn-active: #a6e22e;
-  --npp-status: #1a1b18;
-  --npp-find-bg: #1e1f1b;
-  --npp-highlight: #49483e;
-  --npp-danger: #f92672;
-  --npp-warn: #e6db74;
-  --npp-modified: #e6db74;
+  /* PocketPad palette (2026 refresh: neutral zinc surfaces, softer lime accent) */
+  --npp-bg: #15171c;
+  --npp-bg2: #0e1013;
+  --npp-bg3: #1f232b;
+  --npp-border: #262b33;
+  --npp-border2: #363d49;
+  --npp-accent: #b5e048;
+  --npp-accent2: #6fd3e7;
+  --npp-text: #e8eaed;
+  --npp-text2: #9aa3ad;
+  --npp-text3: #6b7480;
+  --npp-tab-active: #15171c;
+  --npp-tab-inactive: #0b0c0f;
+  --npp-tab-hover: #1b1e24;
+  --npp-toolbar: #0e1013;
+  --npp-toolbar-btn: #1a1e24;
+  --npp-toolbar-btn-hover: #272d37;
+  --npp-toolbar-btn-active: #b5e048;
+  --npp-status: #0e1013;
+  --npp-find-bg: #0e1013;
+  --npp-highlight: #2b3038;
+  --npp-danger: #fb5c7a;
+  --npp-warn: #e8c85a;
+  --npp-modified: #e8c85a;
   
   --font-ui: 'Courier New', 'Lucida Console', monospace;
   --font-editor: 'Courier New', monospace;
@@ -446,65 +446,65 @@ body {
   -webkit-user-select: text;
 }
 
-/* PocketPad custom CM theme */
+/* PocketPad custom CM theme (matches refreshed palette) */
 .cm-s-npp .CodeMirror-gutters {
-  background: #1e1f1b;
-  border-right: 1px solid #3a3b36;
+  background: #0e1013;
+  border-right: 1px solid #262b33;
 }
-.cm-s-npp .CodeMirror-linenumber { color: #75715e; }
-.cm-s-npp .CodeMirror-cursor { border-left: 2px solid #f8f8f2; }
-.cm-s-npp .CodeMirror-activeline-background { background: #313232; }
-.cm-s-npp { background: #272822; color: #f8f8f2; }
-.cm-s-npp .cm-keyword { color: #f92672; }
-.cm-s-npp .cm-atom { color: #ae81ff; }
-.cm-s-npp .cm-number { color: #ae81ff; }
-.cm-s-npp .cm-def { color: #a6e22e; }
-.cm-s-npp .cm-variable { color: #f8f8f2; }
-.cm-s-npp .cm-variable-2 { color: #9effff; }
-.cm-s-npp .cm-variable-3, .cm-s-npp .cm-type { color: #66d9e8; }
-.cm-s-npp .cm-comment { color: #75715e; font-style: italic; }
-.cm-s-npp .cm-string { color: #e6db74; }
-.cm-s-npp .cm-string-2 { color: #e6db74; }
-.cm-s-npp .cm-operator { color: #f92672; }
-.cm-s-npp .cm-tag { color: #f92672; }
-.cm-s-npp .cm-attribute { color: #a6e22e; }
-.cm-s-npp .cm-qualifier { color: #a6e22e; }
-.cm-s-npp .cm-builtin { color: #66d9e8; }
-.cm-s-npp .cm-bracket { color: #f8f8f2; }
-.cm-s-npp .cm-property { color: #a6e22e; }
-.cm-s-npp .cm-meta { color: #75715e; }
-.cm-s-npp .cm-header { color: #ae81ff; font-weight: bold; }
-.cm-s-npp .cm-link { color: #a6e22e; text-decoration: underline; }
-.cm-s-npp .cm-error { color: #f92672; background: rgba(249,38,114,0.15); }
-.cm-s-npp .CodeMirror-matchingbracket { outline: 1px solid var(--npp-accent); color: #f8f8f2 !important; }
-.cm-s-npp .CodeMirror-selected { background: #49483e; }
-.cm-s-npp .CodeMirror-focused .CodeMirror-selected { background: #49483e; }
-.cm-s-npp .CodeMirror-scrollbar-filler, .cm-s-npp .CodeMirror-gutter-filler { background: #1e1f1b; }
+.cm-s-npp .CodeMirror-linenumber { color: #6b7480; }
+.cm-s-npp .CodeMirror-cursor { border-left: 2px solid #e8eaed; }
+.cm-s-npp .CodeMirror-activeline-background { background: rgba(255,255,255,0.04); }
+.cm-s-npp { background: #15171c; color: #e8eaed; }
+.cm-s-npp .cm-keyword { color: #f7769e; }
+.cm-s-npp .cm-atom { color: #bb9af7; }
+.cm-s-npp .cm-number { color: #bb9af7; }
+.cm-s-npp .cm-def { color: #b5e048; }
+.cm-s-npp .cm-variable { color: #e8eaed; }
+.cm-s-npp .cm-variable-2 { color: #7dcfff; }
+.cm-s-npp .cm-variable-3, .cm-s-npp .cm-type { color: #6fd3e7; }
+.cm-s-npp .cm-comment { color: #6b7480; font-style: italic; }
+.cm-s-npp .cm-string { color: #d9c26a; }
+.cm-s-npp .cm-string-2 { color: #d9c26a; }
+.cm-s-npp .cm-operator { color: #f7769e; }
+.cm-s-npp .cm-tag { color: #f7769e; }
+.cm-s-npp .cm-attribute { color: #b5e048; }
+.cm-s-npp .cm-qualifier { color: #b5e048; }
+.cm-s-npp .cm-builtin { color: #6fd3e7; }
+.cm-s-npp .cm-bracket { color: #e8eaed; }
+.cm-s-npp .cm-property { color: #b5e048; }
+.cm-s-npp .cm-meta { color: #6b7480; }
+.cm-s-npp .cm-header { color: #bb9af7; font-weight: bold; }
+.cm-s-npp .cm-link { color: #b5e048; text-decoration: underline; }
+.cm-s-npp .cm-error { color: #fb5c7a; background: rgba(251,92,122,0.14); }
+.cm-s-npp .CodeMirror-matchingbracket { outline: 1px solid var(--npp-accent); color: #e8eaed !important; }
+.cm-s-npp .CodeMirror-selected { background: rgba(181,224,72,0.16); }
+.cm-s-npp .CodeMirror-focused .CodeMirror-selected { background: rgba(181,224,72,0.22); }
+.cm-s-npp .CodeMirror-scrollbar-filler, .cm-s-npp .CodeMirror-gutter-filler { background: #0e1013; }
 
 /* Light theme override */
 body.theme-light {
   --npp-bg: #ffffff;
-  --npp-bg2: #f0f0f0;
-  --npp-bg3: #e8e8e8;
-  --npp-border: #c8c8c8;
-  --npp-border2: #aaaaaa;
-  --npp-accent: #2d7a00;
-  --npp-accent2: #0070c0;
-  --npp-text: #1a1a1a;
-  --npp-text2: #444444;
-  --npp-text3: #888888;
+  --npp-bg2: #f3f4f1;
+  --npp-bg3: #e9ebe4;
+  --npp-border: #d8dbd2;
+  --npp-border2: #b7bcae;
+  --npp-accent: #4a7d00;
+  --npp-accent2: #0277a8;
+  --npp-text: #171a17;
+  --npp-text2: #4c554c;
+  --npp-text3: #8a918a;
   --npp-tab-active: #ffffff;
-  --npp-tab-inactive: #e0e0e0;
-  --npp-tab-hover: #ececec;
-  --npp-toolbar: #f0f0f0;
-  --npp-toolbar-btn: #e4e4e4;
-  --npp-toolbar-btn-hover: #d8d8d8;
-  --npp-status: #e0e0e0;
-  --npp-find-bg: #f0f0f0;
-  --npp-highlight: #c8e6c9;
-  --npp-danger: #cc0000;
-  --npp-warn: #996600;
-  --npp-modified: #cc6600;
+  --npp-tab-inactive: #e4e7de;
+  --npp-tab-hover: #eef0e9;
+  --npp-toolbar: #f3f4f1;
+  --npp-toolbar-btn: #e9ebe4;
+  --npp-toolbar-btn-hover: #dde1d5;
+  --npp-status: #e4e7de;
+  --npp-find-bg: #f3f4f1;
+  --npp-highlight: #dcebcf;
+  --npp-danger: #c81e4e;
+  --npp-warn: #8a6d00;
+  --npp-modified: #b35c00;
 }
 
 /* ===================== STATUS BAR ===================== */
@@ -2027,6 +2027,209 @@ body.theme-light .gh-form-input, body.theme-light .gh-form-textarea { background
   color: #f8f8f2; font-size: 11px; padding: 1px 4px; outline: none; width: 100%;
 }
 body.theme-light .ft-inline-input { background: #fff; color: #222; }
+
+/* ===================== UX POLISH (mobile-first) ===================== */
+/* Sheets: never taller than the viewport; header pinned, body scrolls.
+   Fixes the main menu / shortcuts sheets being clipped on small phones. */
+.sheet { display: flex; flex-direction: column; max-height: 92dvh; }
+.sheet-handle, .sheet-title, .sheet-header { flex-shrink: 0; }
+.sheet-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+
+/* Console: viewport-relative height + a real touch drag target (was 6px,
+   and vertical touch-drag fought the browser's scroll gesture). */
+#console-panel.open { height: min(320px, 48dvh); }
+#console-resize-handle { touch-action: none; }
+#console-resize-handle::after {
+  content: ''; position: absolute; left: 50%; top: 1px; transform: translateX(-50%);
+  width: 44px; height: 4px; border-radius: 2px; background: var(--npp-border2); opacity: .7;
+}
+
+/* Primary action: make Run unmissable in the bottom toolbar. */
+#btn-run { background: var(--npp-accent); color: #272822; }
+#btn-run span { font-weight: 700; }
+#btn-run:hover, #btn-run:active { background: var(--npp-accent); color: #272822; opacity: .88; }
+#btn-run.active { background: var(--npp-accent); color: #272822; box-shadow: inset 0 0 0 2px rgba(0,0,0,.35); }
+body.theme-light #btn-run { color: #fff; }
+
+/* Toolbar scroll affordance (class toggled by JS when more buttons hide to the right) */
+#bottombar.fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+/* Status bar: scroll sideways instead of truncating save/lang state */
+#statusbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#statusbar::-webkit-scrollbar { display: none; }
+.status-group { flex-shrink: 0; overflow: visible; }
+
+/* Toasts must fit narrow screens */
+#toast { max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+
+/* Assistant input clears the home-indicator / gesture bar */
+#assistant-input-wrap { padding-bottom: calc(8px + var(--safe-bottom)); }
+
+/* Keyboard focus is visible (touch focus unaffected) */
+:focus-visible { outline: 2px solid var(--npp-accent); outline-offset: 2px; }
+
+/* Respect reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important; animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; scroll-behavior: auto !important;
+  }
+}
+
+/* Touch devices: bigger targets, file-tree ops always visible (no hover),
+   and bottom-bar labels stay on (icons alone are ambiguous). */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 40px; min-height: 40px; }
+  .tab-close { width: 34px; height: 34px; }
+  .sheet-back-btn { width: 40px; height: 40px; }
+  #filetree-header button { width: 36px; height: 36px; }
+  .ft-ops-btn { min-width: 36px; min-height: 36px; }
+  .ft-item { padding-right: 76px; }
+  .ft-item .ft-ops { display: flex; }
+  .console-btn, .find-btn { min-height: 36px; }
+  #assistant-send { width: 40px; height: 40px; }
+  #assistant-close { padding: 10px; }
+  .msg-body .copy-code-btn { padding: 8px 10px; }
+  .suggestion-chip { padding: 8px 12px; }
+}
+
+/* iOS Safari auto-zooms on focus when input text is < 16px — use 16px on small screens */
+@media (max-width: 640px) {
+  .find-input, .snippet-form-input, .snippet-form-textarea, .snippet-select,
+  .terminal-ws-bar input, #repl-input, #assistant-input, #cmd-palette-input,
+  .gh-form-input, .gh-form-textarea, .ft-inline-input, #filetree-filter,
+  #piston-stdin {
+    font-size: 16px !important;
+  }
+  /* File tree becomes a drawer over the editor instead of squeezing it */
+  #filetree-panel {
+    position: fixed; left: 0; z-index: 80;
+    top: calc(44px + var(--tab-height));
+    bottom: calc(var(--statusbar-height) + var(--bottom-bar-height) + var(--safe-bottom));
+    box-shadow: none;
+  }
+  #filetree-panel.open { width: min(80vw, 300px); box-shadow: 8px 0 24px rgba(0,0,0,.45); }
+}
+
+@media (max-width: 400px) {
+  #bottombar .toolbar-btn span { display: block; font-size: 8px; }
+  #bottombar .toolbar-btn { min-width: 46px; padding: 2px 2px; }
+}
+
+/* ===================== PRIMARY BAR + OVERFLOW + SELECTION BAR ===================== */
+/* On phones the 8 primary actions share the full width evenly (no scrolling). */
+@media (max-width: 640px) {
+  #bottombar { overflow-x: hidden; justify-content: space-between; }
+  #bottombar .toolbar-btn { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
+}
+/* Toggle states for actions that now live in the overflow sheet (Wrap/Map) */
+.menu-item.active { color: var(--npp-accent); background: rgba(181,224,72,.10); }
+body.theme-light .menu-item.active { background: rgba(74,125,0,.10); }
+
+/* Floating selection actions: Cut/Copy/Paste/Indent while text is selected */
+#selection-bar {
+  position: fixed; left: 50%; z-index: 60;
+  transform: translate(-50%, 8px);
+  bottom: calc(var(--bottom-bar-height) + var(--statusbar-height) + var(--safe-bottom) + 10px);
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--npp-bg3); border: 1px solid var(--npp-border2); border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+}
+#selection-bar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+#selection-bar button {
+  background: transparent; border: none; cursor: pointer; min-height: 36px;
+  color: var(--npp-text); font-family: var(--font-ui); font-size: 12px;
+  padding: 8px 12px; border-radius: 18px; white-space: nowrap;
+}
+#selection-bar button:hover { background: var(--npp-toolbar-btn-hover); }
+#selection-bar button:active { background: var(--npp-accent); color: #14161a; }
+#selection-bar .sel-close { color: var(--npp-text3); padding: 8px 10px; }
+body.theme-light #selection-bar button:active { color: #fff; }
+@media (pointer: coarse) {
+  #selection-bar button { min-height: 40px; padding: 10px 14px; }
+}
+
+/* ===================== SURFACE REFRESH: CONSOLE + ASSISTANT ===================== */
+#console-panel { background: #0b0d10; border-top-color: var(--npp-border2); }
+#console-header { background: #12151a; border-bottom-color: var(--npp-border); }
+.console-tab { color: var(--npp-text3); }
+.console-tab:hover { color: var(--npp-text2); }
+.console-tab.active { color: var(--npp-accent); border-bottom-color: var(--npp-accent); }
+.console-btn { border-color: var(--npp-border); color: var(--npp-text2); }
+.console-btn:hover { border-color: var(--npp-border2); color: var(--npp-text); }
+.con-log .con-badge { background: rgba(181,224,72,.13); color: var(--npp-accent); }
+.con-info .con-badge { background: rgba(111,211,231,.13); color: var(--npp-accent2); }
+.con-warn .con-badge { background: rgba(232,200,90,.13); color: #e8c85a; }
+.con-error .con-badge { background: rgba(251,92,122,.13); color: #fb5c7a; }
+.con-result .con-badge { background: rgba(187,154,247,.14); color: #bb9af7; }
+.con-system .con-badge { background: var(--npp-bg3); color: var(--npp-text3); }
+.con-log .con-text { color: var(--npp-text); }
+.con-info .con-text { color: var(--npp-accent2); }
+.con-warn .con-text { color: #e8c85a; }
+.con-error .con-text { color: #fb7a92; }
+.con-result .con-text { color: #bb9af7; }
+.con-system .con-text { color: var(--npp-text3); }
+#repl-wrap { background: #0e1013; border-top-color: var(--npp-border); }
+#repl-prompt { color: var(--npp-accent); }
+#repl-input { color: var(--npp-text); }
+
+/* Assistant panel: drop the off-palette purple/blue, follow the app theme vars */
+#assistant-panel { background: var(--npp-bg2); border-left-color: var(--npp-border); }
+#assistant-header { background: var(--npp-bg3); border-bottom-color: var(--npp-border); }
+#assistant-header .assistant-icon { background: var(--npp-accent); color: #14161a; }
+#assistant-header .assistant-title span { color: var(--npp-text); }
+#assistant-header .assistant-title small { color: var(--npp-text3); }
+#assistant-close { color: var(--npp-text3); }
+#assistant-close:hover { color: var(--npp-text); }
+.assistant-msg.assistant .msg-avatar { background: var(--npp-accent); color: #14161a; }
+.assistant-msg.user .msg-avatar { background: var(--npp-bg3); color: var(--npp-text2); border: 1px solid var(--npp-border); }
+.msg-body { background: var(--npp-bg3); border: 1px solid var(--npp-border); color: var(--npp-text); }
+.assistant-msg.user .msg-body { background: rgba(181,224,72,.14); }
+.msg-body pre { background: #0b0d10; border-color: var(--npp-border); }
+.msg-body code { color: var(--npp-accent2); }
+.msg-body strong { color: #e8c85a; }
+.msg-time { color: var(--npp-text3); }
+.msg-body .copy-code-btn { background: var(--npp-bg); border: 1px solid var(--npp-border); color: var(--npp-text3); }
+.msg-body .insert-code-btn { background: rgba(181,224,72,.13); color: var(--npp-accent); border: 1px solid var(--npp-border); }
+.suggestion-chip { background: var(--npp-bg3); border-color: var(--npp-border); color: var(--npp-accent2); }
+.suggestion-chip:hover { background: var(--npp-toolbar-btn-hover); color: var(--npp-accent); }
+#assistant-input-wrap { background: var(--npp-bg2); border-top-color: var(--npp-border); }
+#assistant-input { background: var(--npp-bg3); border-color: var(--npp-border2); color: var(--npp-text); }
+#assistant-send { background: var(--npp-accent); }
+body.theme-light #assistant-panel { background: var(--npp-bg2); border-left-color: var(--npp-border); }
+body.theme-light #assistant-header { background: var(--npp-bg3); border-bottom-color: var(--npp-border); }
+body.theme-light .msg-body { background: var(--npp-bg3); color: var(--npp-text); }
+body.theme-light .assistant-msg.user .msg-body { background: rgba(74,125,0,.12); }
+body.theme-light #assistant-input { background: var(--npp-bg3); color: var(--npp-text); border-color: var(--npp-border2); }
+body.theme-light #assistant-input-wrap { background: var(--npp-bg2); border-top-color: var(--npp-border); }
+body.theme-light .suggestion-chip { background: var(--npp-bg3); color: var(--npp-accent2); border-color: var(--npp-border); }
+body.theme-light .msg-body strong { color: #8a6d00; }
+body.theme-light .msg-body .insert-code-btn { color: #3f6d00; }
+body.theme-light .msg-body pre { background: #171a17; }
+
+/* ===================== PWA BANNERS (install / update) ===================== */
+.pwa-banner {
+  position: fixed; left: 12px; right: 12px; z-index: 70;
+  bottom: calc(var(--bottom-bar-height) + var(--statusbar-height) + var(--safe-bottom) + 10px);
+  display: flex; align-items: center; gap: 8px;
+  max-width: 480px; margin: 0 auto; padding: 10px 12px;
+  background: var(--npp-bg3); border: 1px solid var(--npp-border2); border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.pwa-banner.show { opacity: 1; pointer-events: auto; transform: none; }
+#update-banner { z-index: 75; bottom: calc(var(--bottom-bar-height) + var(--statusbar-height) + var(--safe-bottom) + 72px); }
+.pwa-banner-text { flex: 1; font-size: 13px; line-height: 1.4; color: var(--npp-text); }
+.pwa-banner button { border: none; cursor: pointer; font-family: var(--font-ui); border-radius: 8px; min-height: 36px; }
+.pwa-action { background: var(--npp-accent); color: #14161a; font-weight: 700; font-size: 13px; padding: 8px 16px; }
+body.theme-light .pwa-action { color: #fff; }
+.pwa-dismiss { background: transparent; color: var(--npp-text3); font-size: 14px; padding: 8px 10px; }
+@media (pointer: coarse) { .pwa-banner button { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -2207,9 +2410,29 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
   </div>
 </div>
 
+<!-- Floating selection actions (shown while text is selected) -->
+<div id="selection-bar" aria-label="Selection actions">
+  <button type="button" onclick="doCut()">Cut</button>
+  <button type="button" onclick="doCopy()">Copy</button>
+  <button type="button" onclick="doPaste()">Paste</button>
+  <button type="button" onclick="doIndent()">Indent</button>
+  <button type="button" class="sel-close" onclick="clearSelection()" title="Clear selection" aria-label="Clear selection">✕</button>
+</div>
+
+<!-- PWA install / update banners -->
+<div id="install-banner" class="pwa-banner" role="region" aria-label="Install PocketPad">
+  <span class="pwa-banner-text">Install PocketPad for fast offline coding</span>
+  <button type="button" class="pwa-action" id="install-action-btn" onclick="installApp()">Install</button>
+  <button type="button" class="pwa-dismiss" onclick="dismissInstall()" aria-label="Dismiss install prompt">✕</button>
+</div>
+<div id="update-banner" class="pwa-banner" role="region" aria-label="Update available">
+  <span class="pwa-banner-text">New version available</span>
+  <button type="button" class="pwa-action" onclick="reloadUpdate()">Reload</button>
+  <button type="button" class="pwa-dismiss" onclick="dismissUpdate()" aria-label="Dismiss update prompt">✕</button>
+</div>
+
 <!-- ===================== BOTTOM TOOLBAR ===================== -->
 <div id="bottombar">
-  
   <button class="toolbar-btn" id="btn-filetree" onclick="toggleFileTree()" title="File tree">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M3 6h18M3 12h12M3 18h18"/>
@@ -2217,7 +2440,6 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
     </svg>
     <span>Files</span>
   </button>
-
   <button class="toolbar-btn" onclick="newTab()" title="New">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -2226,14 +2448,12 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
     </svg>
     <span>New</span>
   </button>
-
   <button class="toolbar-btn" onclick="openFile()" title="Open">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
     </svg>
     <span>Open</span>
   </button>
-
   <button class="toolbar-btn" onclick="saveFile()" title="Save">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
@@ -2242,9 +2462,6 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
     </svg>
     <span>Save</span>
   </button>
-
-  <div class="toolbar-sep"></div>
-
   <button class="toolbar-btn" onclick="doUndo()" title="Undo">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="9 14 4 9 9 4"/>
@@ -2252,77 +2469,90 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
     </svg>
     <span>Undo</span>
   </button>
-
-  <button class="toolbar-btn" onclick="doRedo()" title="Redo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="15 14 20 9 15 4"/>
-      <path d="M4 20v-7a4 4 0 0 0 4-4h12"/>
-    </svg>
-    <span>Redo</span>
-  </button>
-
-  <div class="toolbar-sep"></div>
-
-  <button class="toolbar-btn" onclick="doCut()" title="Cut">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/>
-      <path d="M5.45 5.11 2 12v6"/><path d="M8 2 5.45 5.11"/><path d="m11.9 12 6.6 8"/><path d="M20 12 8 2"/>
-    </svg>
-    <span>Cut</span>
-  </button>
-
-  <button class="toolbar-btn" onclick="doCopy()" title="Copy">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="9" y="9" width="13" height="13" rx="2"/>
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-    </svg>
-    <span>Copy</span>
-  </button>
-
-  <button class="toolbar-btn" onclick="doPaste()" title="Paste">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-      <rect x="8" y="2" width="8" height="4" rx="1"/>
-    </svg>
-    <span>Paste</span>
-  </button>
-
-  <div class="toolbar-sep"></div>
-
-  <button class="toolbar-btn" onclick="doIndent()" title="Indent">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/>
-      <line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>
-    </svg>
-    <span>Indent</span>
-  </button>
-
-  <button class="toolbar-btn" onclick="doComment()" title="Comment">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-      <line x1="9" y1="10" x2="15" y2="10"/>
-    </svg>
-    <span>Comment</span>
-  </button>
-
-  <button class="toolbar-btn" id="btn-wrap" onclick="toggleWrap()" title="Word Wrap">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <polyline points="17 10 21 14 17 18"/>
-      <path d="M3 6h10a8 8 0 0 1 8 8"/>
-    </svg>
-    <span>Wrap</span>
-  </button>
-
-  <div class="toolbar-sep"></div>
-
   <button class="toolbar-btn" id="btn-run" onclick="toggleConsole()" title="Run / Console">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>
     </svg>
     <span>Run</span>
   </button>
+  <button class="toolbar-btn" onclick="toggleAssistant()" title="Intelli Assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.5 4.5-3 6h-8c-1.5-1.5-3-3.5-3-6a7 7 0 0 1 7-7z"/>
+      <path d="M9 22h6"/><path d="M10 22v-4h4v4"/><line x1="12" y1="2" x2="12" y2="5"/>
+    </svg>
+    <span>Intelli</span>
+  </button>
+  <button class="toolbar-btn" id="btn-more" onclick="openSheet('more-sheet')" title="More actions" aria-label="More actions">
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+    </svg>
+    <span>More</span>
+  </button>
+</div>
 
-  <button class="toolbar-btn" id="btn-docmap" onclick="toggleDocMap()" title="Document Map">
+<!-- More actions sheet (bottom-toolbar overflow) -->
+<div class="overlay" id="more-sheet" onclick="closeSheetOutside(event,'more-sheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <button class="sheet-back-btn" onclick="closeSheet('more-sheet')">&#8592;</button>
+      <span class="sheet-title">More Actions</span>
+    </div>
+    <div class="sheet-body">
+      <div class="menu-list">
+        <div class="menu-section">Edit</div>
+  <button class="menu-item" onclick="doRedo();closeSheet('more-sheet')" title="Redo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 14 20 9 15 4"/>
+      <path d="M4 20v-7a4 4 0 0 0 4-4h12"/>
+    </svg>
+    <span>Redo</span>
+  </button>
+  <button class="menu-item" onclick="doCut();closeSheet('more-sheet')" title="Cut">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/>
+      <path d="M5.45 5.11 2 12v6"/><path d="M8 2 5.45 5.11"/><path d="m11.9 12 6.6 8"/><path d="M20 12 8 2"/>
+    </svg>
+    <span>Cut</span>
+  </button>
+  <button class="menu-item" onclick="doCopy();closeSheet('more-sheet')" title="Copy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="9" y="9" width="13" height="13" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </svg>
+    <span>Copy</span>
+  </button>
+  <button class="menu-item" onclick="doPaste();closeSheet('more-sheet')" title="Paste">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+      <rect x="8" y="2" width="8" height="4" rx="1"/>
+    </svg>
+    <span>Paste</span>
+  </button>
+  <button class="menu-item" onclick="doIndent();closeSheet('more-sheet')" title="Indent">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="3 8 7 12 3 16"/><line x1="21" y1="12" x2="11" y2="12"/>
+      <line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="18" x2="11" y2="18"/>
+    </svg>
+    <span>Indent</span>
+  </button>
+  <button class="menu-item" onclick="doComment();closeSheet('more-sheet')" title="Comment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      <line x1="9" y1="10" x2="15" y2="10"/>
+    </svg>
+    <span>Comment</span>
+  </button>
+  <button class="menu-item" id="btn-wrap" onclick="toggleWrap()" title="Word Wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="17 10 21 14 17 18"/>
+      <path d="M3 6h10a8 8 0 0 1 8 8"/>
+    </svg>
+    <span>Wrap</span>
+  </button>
+        <div class="menu-divider"></div>
+        <div class="menu-section">View &amp; Terminal</div>
+  <button class="menu-item" id="btn-docmap" onclick="toggleDocMap()" title="Document Map">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <rect x="3" y="3" width="5" height="18" rx="1"/>
       <rect x="10" y="3" width="11" height="5" rx="1"/>
@@ -2330,19 +2560,18 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
       <rect x="10" y="16" width="11" height="5" rx="1"/>
     </svg>
     <span>Map</span>
+    <span class="menu-item-shortcut">Ctrl+M</span>
   </button>
-
-  <button class="toolbar-btn" onclick="switchConsolePane('shell');if(!state.consoleOpen)toggleConsole()" title="Shell / Termux">
+  <button class="menu-item" onclick="switchConsolePane('shell');if(!state.consoleOpen)toggleConsole();closeSheet('more-sheet')" title="Shell / Termux">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="4 17 10 11 4 5"/>
       <line x1="12" y1="19" x2="20" y2="19"/>
     </svg>
     <span>Shell</span>
   </button>
-
-  <div class="toolbar-sep"></div>
-
-  <button class="toolbar-btn" onclick="openSheet('snippet-sheet')" title="Snippets">
+        <div class="menu-divider"></div>
+        <div class="menu-section">Tools</div>
+  <button class="menu-item" onclick="openSheet('snippet-sheet');closeSheet('more-sheet')" title="Snippets">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
@@ -2351,31 +2580,22 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
     </svg>
     <span>Snippets</span>
   </button>
-
-  <button class="toolbar-btn" onclick="openSheet('github-sheet')" title="GitHub">
+  <button class="menu-item" onclick="openSheet('github-sheet');closeSheet('more-sheet')" title="GitHub">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
     </svg>
     <span>GitHub</span>
   </button>
-
-  <button class="toolbar-btn" onclick="toggleAssistant()" title="Intelli Assistant">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.5 4.5-3 6h-8c-1.5-1.5-3-3.5-3-6a7 7 0 0 1 7-7z"/>
-      <path d="M9 22h6"/><path d="M10 22v-4h4v4"/><line x1="12" y1="2" x2="12" y2="5"/>
-    </svg>
-    <span>Intelli</span>
-  </button>
-
-  <div class="toolbar-sep"></div>
-
-  <button class="toolbar-btn" onclick="openSheet('settings-sheet')" title="Settings">
+  <button class="menu-item" onclick="openSheet('settings-sheet');closeSheet('more-sheet')" title="Settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="3"/>
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>
     <span>Settings</span>
   </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ===================== OVERLAYS ===================== -->
@@ -2422,6 +2642,10 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
         <button class="menu-item" onclick="saveFile();closeSheet('menu-sheet')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           Save / Download
+        </button>
+        <button class="menu-item" onclick="shareCurrentFile();closeSheet('menu-sheet')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share File…
         </button>
         <button class="menu-item" onclick="openCmdPalette();closeSheet('menu-sheet')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h2M8 14h8"/></svg>
@@ -2504,6 +2728,10 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
         <button class="menu-item" onclick="openSheet('gh-actions-sheet');closeSheet('menu-sheet')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
           Actions
+        </button>
+        <button class="menu-item" onclick="installApp();closeSheet('menu-sheet')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install PocketPad
         </button>
         <button class="menu-item" onclick="toggleAssistant();closeSheet('menu-sheet')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.5 4.5-3 6h-8c-1.5-1.5-3-3.5-3-6a7 7 0 0 1 7-7z"/><path d="M9 22h6"/><path d="M10 22v-4h4v4"/></svg>
@@ -2740,9 +2968,30 @@ body.theme-light .ft-inline-input { background: #fff; color: #222; }
         </div>
         <button class="find-btn" onclick="loadSpellDict(true)">Load</button>
       </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Live Analysis</div>
+          <div class="settings-sublabel">Enable real-time diagnostics as you type</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-live-analysis" onchange="toggleLiveAnalysis()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Member Completion</div>
+          <div class="settings-sublabel">Show members from objects/arrays when typing obj.</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-member-completion" onchange="toggleMemberCompletion()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
     </div>
   </div>
-</div>
 
 <!-- Spell check context popup -->
 <div id="spell-popup"></div>
@@ -3475,9 +3724,30 @@ function scheduleCharCount() {
   }, 400);
 }
 
-function updateStatus() {
+/** Floating Cut/Copy/Paste bar (mobile editing) — shown while text is selected. */
+function updateSelectionBar() {
+  const bar = document.getElementById('selection-bar');
+  if (!bar) return;
+  const tab = getActiveTab();
+  let show = false;
+  try { show = !!(tab && tab.cm && tab.cm.getSelection()); } catch (e) {}
+  bar.classList.toggle('show', show);
+}
+
+function clearSelection() {
   const tab = getActiveTab();
   if (!tab) return;
+  try {
+    const c = tab.cm.getCursor();
+    tab.cm.setSelection(c, c);
+    tab.cm.focus();
+  } catch (e) {}
+  updateSelectionBar();
+}
+
+function updateStatus() {
+  const tab = getActiveTab();
+  if (!tab) { updateSelectionBar(); return; }
   const cm = tab.cm;
   const cursor = cm.getCursor();
 
@@ -3492,6 +3762,7 @@ function updateStatus() {
     saveEl.className = 'status-item clickable save-saved';
   }
   updateEolStatus();
+  updateSelectionBar();
   scheduleCharCount();
 }
 
@@ -3576,6 +3847,8 @@ function renderFileTree() {
     el.addEventListener('click', (e) => {
       if (e.target.closest('.ft-ops')) return;
       switchTab(tab.id);
+      // Drawer behaviour on phones: picking a file returns to the editor
+      if (window.innerWidth < 640) toggleFileTree(false);
     });
     list.appendChild(el);
   });
@@ -3887,6 +4160,24 @@ async function saveFile() {
   downloadBlob(tab.filename, content);
   markModified(tab.id, false);
   showToast(`Downloaded: ${tab.filename}`, 'success');
+}
+
+/** Share the active file via Web Share API, falling back to clipboard. */
+async function shareCurrentFile() {
+  const tab = getActiveTab();
+  if (!tab) { showToast('No file to share', 'error'); return; }
+  const data = { title: tab.filename, text: tab.cm.getValue(), url: location.href };
+  if (navigator.share) {
+    try { await navigator.share(data); }
+    catch (e) { if (!e || e.name !== 'AbortError') showToast('Share failed', 'error'); }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(data.text);
+    showToast('Code copied to clipboard', 'success');
+  } catch (e) {
+    showToast('Sharing is not supported in this browser', 'error');
+  }
 }
 
 // ===================== EDIT OPERATIONS =====================
@@ -4365,14 +4656,45 @@ function longPressHandler(tabId) {
 }
 
 // ===================== SHEETS =====================
+let _sheetReturnFocus = null;
+
 function openSheet(id) {
   if (id === 'lang-sheet') buildLangGrid();
   if (id === 'settings-sheet') { buildThemeOptions(); hydrateLlmSettings(); }
-  document.getElementById(id).classList.add('open');
+  const el = document.getElementById(id);
+  if (!el) return;
+  // Remember where focus was so keyboard users land back there on close.
+  // (Skip elements inside another sheet — that focus is transient.)
+  try {
+    const ae = document.activeElement;
+    if (ae && !(ae.closest && ae.closest('.overlay'))) _sheetReturnFocus = ae;
+  } catch (e) {}
+  const sheet = el.querySelector('.sheet');
+  if (sheet) { sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); }
+  el.classList.add('open');
+  const target = el.querySelector('.sheet-back-btn, button, input, select, textarea');
+  if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
 }
 
 function closeSheet(id) {
-  document.getElementById(id).classList.remove('open');
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  // Another sheet is already open (chained sheets) — keep the restore target
+  // for when the last sheet closes instead of focusing behind the overlay.
+  if (document.querySelector('.overlay.open')) return;
+  if (_sheetReturnFocus && document.contains(_sheetReturnFocus)) {
+    try { _sheetReturnFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  _sheetReturnFocus = null;
+}
+
+/** Esc: close the topmost open sheet (or the tab context menu). */
+function closeTopSheet() {
+  const ctx = document.getElementById('ctx-menu');
+  if (ctx && ctx.classList.contains('open')) { ctx.classList.remove('open'); return true; }
+  const open = document.querySelectorAll('.overlay.open');
+  if (open.length) { closeSheet(open[open.length - 1].id); return true; }
+  return false;
 }
 
 function closeSheetOutside(e, id) {
@@ -4381,14 +4703,14 @@ function closeSheetOutside(e, id) {
 
 // ===================== TOAST =====================
 let _toastTimer;
-function showToast(msg, type = '') {
+function showToast(msg, type = '', ms = 2000) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
   toast.className = `show${type ? ' ' + type : ''}`;
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(() => {
     toast.className = '';
-  }, 2000);
+  }, ms);
 }
 
 // ===================== KEYBOARD SHORTCUTS =====================
@@ -4401,12 +4723,178 @@ document.addEventListener('keydown', (e) => {
   if (ctrl && e.key === 'm') { e.preventDefault(); toggleDocMap(); }
   if (ctrl && e.key === '`') { e.preventDefault(); if(!state.consoleOpen){toggleConsole();} switchConsolePane('shell'); }
   if (e.key === 'Escape' && state.findOpen) closeFind();
+  else if (e.key === 'Escape') closeTopSheet();
 });
 
 // ===================== RESIZE HANDLER =====================
 window.addEventListener('resize', () => {
   state.tabs.forEach(t => t.cm.refresh());
 });
+
+// Bottom toolbar: fade the right edge while more actions are off-screen,
+// so the strip reads as scrollable instead of ending abruptly.
+(function initBottombarFade() {
+  const bar = document.getElementById('bottombar');
+  if (!bar) return;
+  const update = () => {
+    const more = bar.scrollWidth > bar.clientWidth + bar.scrollLeft + 4;
+    bar.classList.toggle('fade-right', more);
+  };
+  bar.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// ===================== PWA: INSTALL, UPDATE, OFFLINE, LAUNCH =====================
+let _deferredInstallPrompt = null;
+let _ppWaitingWorker = null;
+let _ppReloadOnUpdate = false;
+window._ppPendingFiles = [];
+
+function _ppIsStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function _ppIsIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function maybeShowInstallBanner() {
+  if (_ppIsStandalone()) return;
+  try { if (localStorage.getItem('pp_install_dismissed') === '1') return; } catch (e) {}
+  const b = document.getElementById('install-banner');
+  if (!b) return;
+  if (_ppIsIos() && !_deferredInstallPrompt) {
+    const txt = b.querySelector('.pwa-banner-text');
+    const btn = document.getElementById('install-action-btn');
+    if (txt) txt.textContent = 'Add PocketPad to your Home Screen: Share → Add to Home Screen';
+    if (btn) btn.textContent = 'Got it';
+  }
+  b.classList.add('show');
+}
+
+function dismissInstall() {
+  try { localStorage.setItem('pp_install_dismissed', '1'); } catch (e) {}
+  document.getElementById('install-banner')?.classList.remove('show');
+}
+
+async function installApp() {
+  if (_deferredInstallPrompt) {
+    const ev = _deferredInstallPrompt;
+    _deferredInstallPrompt = null;
+    try {
+      ev.prompt();
+      const choice = await ev.userChoice;
+      if (choice && choice.outcome === 'accepted') showToast('PocketPad installing…', 'success');
+    } catch (e) {}
+    document.getElementById('install-banner')?.classList.remove('show');
+    return;
+  }
+  if (_ppIsStandalone()) { showToast('PocketPad is already installed', 'success'); return; }
+  if (_ppIsIos()) {
+    showToast('On iOS: tap Share, then “Add to Home Screen”', '', 6000);
+  } else {
+    showToast('Use your browser menu → Install app / Add to Home Screen', '', 5000);
+  }
+  dismissInstall();
+}
+
+function showUpdateBanner(reg) {
+  _ppWaitingWorker = reg ? reg.waiting : null;
+  document.getElementById('update-banner')?.classList.add('show');
+  try { navigator.setAppBadge && navigator.setAppBadge(1); } catch (e) {}
+}
+
+function dismissUpdate() {
+  document.getElementById('update-banner')?.classList.remove('show');
+  try { navigator.setAppBadge && navigator.setAppBadge(0); } catch (e) {}
+}
+
+function reloadUpdate() {
+  try { navigator.setAppBadge && navigator.setAppBadge(0); } catch (e) {}
+  if (_ppWaitingWorker) {
+    _ppReloadOnUpdate = true;
+    _ppWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    dismissUpdate();
+    showToast('Updating…');
+  } else {
+    location.reload();
+  }
+}
+
+function _ppDrainPendingFiles() {
+  const pending = window._ppPendingFiles.splice(0);
+  pending.forEach(f => { try { ingestTextFile(f.name, f.text, null); } catch (e) {} });
+  if (pending.length) showToast(`Opened ${pending.length} file(s)`, 'success');
+}
+
+/** Handle manifest shortcuts (?action=), share_target, after session restore. */
+function handlePwaLaunch() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const sharedText = q.get('shared_text') || '';
+    const sharedUrl = q.get('shared_url') || '';
+    const sharedTitle = q.get('shared_title') || '';
+    if (sharedText || sharedUrl) {
+      const content = [sharedText, sharedUrl].filter(Boolean).join('\n');
+      let name = sharedTitle.replace(/[\/:*?"<>|]+/g, '').trim().slice(0, 60);
+      if (!name) name = 'shared';
+      if (!/\.[a-z0-9]{1,8}$/i.test(name)) name += '.txt';
+      ingestTextFile(name, content, null);
+      showToast('Shared content opened', 'success');
+    }
+    const action = q.get('action');
+    if (action === 'newtab') newTab();
+    else if (action === 'run') toggleConsole();
+    else if (action === 'intelli') toggleAssistant();
+    else if (action === 'github') openSheet('github-sheet');
+    if (sharedText || sharedUrl || action) {
+      history.replaceState({}, '', location.pathname);
+    }
+  } catch (e) { console.warn('[PWA launch]', e); }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (_ppReloadOnUpdate) location.reload();
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _deferredInstallPrompt = e;
+  maybeShowInstallBanner();
+});
+
+window.addEventListener('appinstalled', () => {
+  _deferredInstallPrompt = null;
+  dismissInstall();
+  showToast('PocketPad installed', 'success');
+});
+
+window.addEventListener('offline', () => showToast('You are offline — edits save on this device'));
+window.addEventListener('online', () => showToast('Back online', 'success'));
+
+// iOS fires no beforeinstallprompt — offer the manual flow once.
+if (_ppIsIos() && !_ppIsStandalone()) maybeShowInstallBanner();
+
+// File Handling API: "Open with PocketPad" from the OS file picker.
+if ('launchQueue' in window) {
+  try {
+    window.launchQueue.setConsumer(async (params) => {
+      const files = (params && params.files) || [];
+      for (const fh of files) {
+        try {
+          const file = await fh.getFile();
+          const text = await file.text();
+          window._ppPendingFiles.push({ name: file.name, text });
+        } catch (e) {}
+      }
+      if (window._ppBooted) _ppDrainPendingFiles();
+    });
+  } catch (e) {}
+}
 
 // ===================== HYBRID AUTOCOMPLETE =====================
 // Sources: language keywords · builtins/APIs · user snippets · document words
@@ -5515,6 +6003,24 @@ function emitProcessOutput({ compileStdout, compileStderr, stdout, stderr, code,
   if (signal) appendToOutput(conLine('Signal: ' + signal, 'warn'));
   if (code != null) appendToOutput(conLine('Exit code ' + code, code === 0 ? 'system' : 'warn'));
 }
+  // Show a local notification once permission is granted
+  if (navigator.serviceWorker.ready) {
+    (async () => {
+      try { await Notification.requestPermission(); } catch (e) {}
+      if (Notification.permission === 'granted') {
+        const tail = stdout.slice(0, 80) || stderr?.slice(0, 80) || '';
+        if (tail) {
+          try {
+            const note = new Notification('▶ ' + langName + ' ran', {
+              body: tail,
+              icon: './icons/icon-192.png',
+              tag: 'pocketpad-run',
+            });
+            note.onclick = () => { note.close(); window.focus(); };
+          } catch (e) {}
+        }
+      }
+    })();
 
 async function runRemote(pistonKey, code) {
   const mode = state.execEngine || 'auto';
@@ -6009,6 +6515,22 @@ function toggleSpellCheck() {
 
 // Languages where spell check applies (prose/text modes)
 const SPELL_LANGS = new Set(['Plain Text', 'Markdown']);
+
+// Live analysis toggle — enables/disables real-time diagnostics in the status bar
+function toggleLiveAnalysis() {
+  state.liveAnalysis = document.getElementById('toggle-live-analysis').checked;
+  document.getElementById('row-live-analysis').style.opacity = state.liveAnalysis ? '1' : '0.4';
+  persistSession();
+}
+
+// Member completion toggle — enables the inferred-member lists feature
+function toggleMemberCompletion() {
+  state.memberCompletion = document.getElementById('toggle-member-completion').checked;
+  document.getElementById('row-member-completion').style.opacity = state.memberCompletion ? '1' : '0.4';
+  persistSession();
+}
+
+// Languages where spell check applies (prose/text modes)
 
 function spellLintFor(cm) {
   return function(text, callback) {
@@ -7159,6 +7681,14 @@ function applySettingsObject(s) {
   if (rw) rw.checked = state.acWords !== false;
   const rowAc = document.getElementById('row-ac-sources');
   if (rowAc) rowAc.style.opacity = state.wordCompletion ? '1' : '0.4';
+
+  // Per-state restore for the new rows (opacity, toggles)
+  if (s.liveAnalysis !== undefined) state.liveAnalysis = s.liveAnalysis;
+  if (s.memberCompletion !== undefined) state.memberCompletion = s.memberCompletion;
+  document.getElementById('row-live-analysis').style.opacity = state.liveAnalysis ? '1' : '0.4';
+  document.getElementById('row-member-completion').style.opacity = state.memberCompletion ? '1' : '0.4';
+  document.getElementById('toggle-live-analysis').checked = state.liveAnalysis || false;
+  document.getElementById('toggle-member-completion').checked = state.memberCompletion || false;
 
   if (s.spellCheck) {
     _spellEnabled = true;
@@ -9317,9 +9847,18 @@ async function init() {
   window._ppSwitchTab = typeof switchTab === 'function' ? switchTab : null;
   window._ppEditor = buildEditorApi();
 
-  // Register service worker for PWA
+  // Register service worker; prompt to reload when an update is waiting
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
+      reg.onupdatefound = () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.onstatechange = () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(reg);
+        };
+      };
+    }).catch(() => {});
   }
 
   loadSnippets();
@@ -9352,6 +9891,11 @@ async function init() {
     if (window.innerWidth >= 500) toggleFileTree(true);
   }
   renderFileTree();
+
+  // PWA launch params: manifest shortcuts, share target, OS-opened files
+  handlePwaLaunch();
+  window._ppBooted = true;
+  _ppDrainPendingFiles();
 
   // Lazy-load Intelli engine on first user interaction
   let _intelliTriggered = false;
