@@ -2968,7 +2968,7 @@ body.theme-light .pwa-action { color: #fff; }
         </div>
         <button class="find-btn" onclick="loadSpellDict(true)">Load</button>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" id="row-live-analysis">
         <div>
           <div class="settings-label">Live Analysis</div>
           <div class="settings-sublabel">Enable real-time diagnostics as you type</div>
@@ -2979,7 +2979,7 @@ body.theme-light .pwa-action { color: #fff; }
           <div class="toggle-thumb"></div>
         </label>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" id="row-member-completion">
         <div>
           <div class="settings-label">Member Completion</div>
           <div class="settings-sublabel">Show members from objects/arrays when typing obj.</div>
@@ -6002,16 +6002,16 @@ function emitProcessOutput({ compileStdout, compileStderr, stdout, stderr, code,
   if (stderr) String(stderr).replace(/\n$/, '').split('\n').forEach(l => appendToOutput(conLine(l, 'error')));
   if (signal) appendToOutput(conLine('Signal: ' + signal, 'warn'));
   if (code != null) appendToOutput(conLine('Exit code ' + code, code === 0 ? 'system' : 'warn'));
-}
-  // Show a local notification once permission is granted
+  // Show a local notification once permission is granted (inside this
+  // function so stdout/stderr are in scope).
   if (navigator.serviceWorker.ready) {
     (async () => {
       try { await Notification.requestPermission(); } catch (e) {}
       if (Notification.permission === 'granted') {
-        const tail = stdout.slice(0, 80) || stderr?.slice(0, 80) || '';
+        const tail = String(stdout || '').slice(0, 80) || String(stderr || '').slice(0, 80);
         if (tail) {
           try {
-            const note = new Notification('▶ ' + langName + ' ran', {
+            const note = new Notification('PocketPad run finished', {
               body: tail,
               icon: './icons/icon-192.png',
               tag: 'pocketpad-run',
@@ -6021,6 +6021,8 @@ function emitProcessOutput({ compileStdout, compileStderr, stdout, stderr, code,
         }
       }
     })();
+  }
+}
 
 async function runRemote(pistonKey, code) {
   const mode = state.execEngine || 'auto';
