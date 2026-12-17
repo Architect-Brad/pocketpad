@@ -6006,20 +6006,20 @@ function emitProcessOutput({ compileStdout, compileStderr, stdout, stderr, code,
   // function so stdout/stderr are in scope).
   if (navigator.serviceWorker.ready) {
     (async () => {
-      try { await Notification.requestPermission(); } catch (e) {}
-      if (Notification.permission === 'granted') {
+      try {
+        if (typeof Notification === 'undefined') return; // unsupported / insecure context
+        try { await Notification.requestPermission(); } catch (e) {}
+        if (Notification.permission !== 'granted') return;
         const tail = String(stdout || '').slice(0, 80) || String(stderr || '').slice(0, 80);
         if (tail) {
-          try {
-            const note = new Notification('PocketPad run finished', {
-              body: tail,
-              icon: './icons/icon-192.png',
-              tag: 'pocketpad-run',
-            });
-            note.onclick = () => { note.close(); window.focus(); };
-          } catch (e) {}
+          const note = new Notification('PocketPad run finished', {
+            body: tail,
+            icon: './icons/icon-192.png',
+            tag: 'pocketpad-run',
+          });
+          note.onclick = () => { note.close(); window.focus(); };
         }
-      }
+      } catch (e) {}
     })();
   }
 }
@@ -6522,6 +6522,16 @@ const SPELL_LANGS = new Set(['Plain Text', 'Markdown']);
 function toggleLiveAnalysis() {
   state.liveAnalysis = document.getElementById('toggle-live-analysis').checked;
   document.getElementById('row-live-analysis').style.opacity = state.liveAnalysis ? '1' : '0.4';
+  // Clear existing Intelli marks immediately when switched off.
+  if (!state.liveAnalysis) {
+    state.tabs.forEach(t => {
+      try {
+        t.cm.getAllMarks().forEach(m => {
+          if (m.className && String(m.className).includes('intelli-diag')) m.clear();
+        });
+      } catch (e) {}
+    });
+  }
   persistSession();
 }
 
