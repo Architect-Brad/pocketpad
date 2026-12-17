@@ -431,11 +431,8 @@ body {
   position: relative;
 }
 
-.editor-instance {
-  display: none;
-  height: 100%;
-}
-.editor-instance.active { display: block; }
+#editor-wrap > .editor-instance { display: none !important; width: 100%; height: 100%; }
+#editor-wrap > .editor-instance.active { display: block !important; width: 100%; }
 
 .CodeMirror {
   height: 100%;
@@ -1568,6 +1565,7 @@ body.theme-light #repl-prompt { color: #2d7a00; }
   flex-shrink: 0;
   overflow: hidden;
   background: var(--npp-bg2);
+  background-color: var(--npp-bg2);
   border-right: 1px solid var(--npp-border);
   transition: width 0.2s ease;
   display: flex;
@@ -2104,14 +2102,11 @@ body.theme-light #btn-run { color: #fff; }
   #piston-stdin {
     font-size: 16px !important;
   }
-  /* File tree becomes a drawer over the editor instead of squeezing it */
-  #filetree-panel {
-    position: fixed; left: 0; z-index: 80;
-    top: calc(44px + var(--tab-height));
-    bottom: calc(var(--statusbar-height) + var(--bottom-bar-height) + var(--safe-bottom));
-    box-shadow: none;
-  }
-  #filetree-panel.open { width: min(80vw, 300px); box-shadow: 8px 0 24px rgba(0,0,0,.45); }
+  /* Keep the file tree inline: a fixed overlay caused the editor to be
+     clipped/split on narrow screens. Inline flex layout is reliable. */
+  #filetree-panel { background-color: var(--npp-bg2); }
+  #filetree-panel.open { width: min(46vw, 180px); }
+  #editor-and-map, #editor-wrap { min-width: 0; }
 }
 
 @media (max-width: 400px) {
