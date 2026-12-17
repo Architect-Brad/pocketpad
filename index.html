@@ -129,6 +129,7 @@ window.__ppLoadFallback = function(el) {
 <style>
 /* ===================== RESET & BASE ===================== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { overflow: hidden; overscroll-behavior: none; }
 
 :root {
   /* PocketPad palette (2026 refresh: neutral zinc surfaces, softer lime accent) */
@@ -892,6 +893,7 @@ body.theme-light {
   min-width: 0;
   position: relative;
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 /* ===================== DOCUMENT MAP ===================== */
@@ -2066,8 +2068,13 @@ body.theme-light #btn-run { color: #fff; }
 /* Assistant input clears the home-indicator / gesture bar */
 #assistant-input-wrap { padding-bottom: calc(8px + var(--safe-bottom)); }
 
-/* Keyboard focus is visible (touch focus unaffected) */
-:focus-visible { outline: 2px solid var(--npp-accent); outline-offset: 2px; }
+/* Focus indication: buttons only. A global :focus-visible outline made the
+   CodeMirror surface draw a large green box after touch/scroll interactions. */
+button:focus-visible, .menu-item:focus-visible, .toolbar-btn:focus-visible {
+  outline: 2px solid var(--npp-accent);
+  outline-offset: 2px;
+}
+.CodeMirror, .CodeMirror-scroll, .CodeMirror-focused { outline: none !important; }
 
 /* Respect reduced-motion */
 @media (prefers-reduced-motion: reduce) {
@@ -7651,7 +7658,9 @@ function persistSession() {
 
 function applySettingsObject(s) {
   if (!s) return;
-  state.wordWrap          = s.wordWrap          ?? false;
+  // Mobile-first: wrap long lines by default on narrow screens so the editor
+  // doesn't need sideways scrolling (which caused visual shift artifacts).
+  state.wordWrap          = s.wordWrap          ?? (typeof window !== 'undefined' && window.innerWidth < 640);
   state.fontSize          = s.fontSize          ?? 14;
   state.tabSize           = s.tabSize           ?? 4;
   state.editorTheme       = s.editorTheme       ?? 'npp';
