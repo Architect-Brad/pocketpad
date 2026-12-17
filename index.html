@@ -3011,6 +3011,7 @@ body.theme-light .pwa-action { color: #fff; }
       </div>
     </div>
   </div>
+</div>
 
 <!-- Spell check context popup -->
 <div id="spell-popup"></div>
@@ -8311,7 +8312,6 @@ function toggleAssistant() {
   const panel = document.getElementById('assistant-panel');
   if (!panel) return;
   panel.classList.toggle('open', _assistantOpen);
-  showToast(_assistantOpen ? 'Intelli Assistant opened' : 'Intelli Assistant closed');
   if (_assistantOpen) {
     try { if (typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli(); }
     catch (e) { console.warn('[Intelli] lazy load failed:', e); }
