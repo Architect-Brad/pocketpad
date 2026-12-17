@@ -8302,11 +8302,19 @@ let _assistantOpen = false;
 let _assistantHistory = [];
 
 function toggleAssistant() {
+  // The panel must always toggle even if an optional side-effect fails
+  // (engine lazy-load, warning banner, focus).
   _assistantOpen = !_assistantOpen;
-  document.getElementById('assistant-panel').classList.toggle('open', _assistantOpen);
-  if (_assistantOpen && typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli();
-  updateKiloWarning();
-  if (_assistantOpen) document.getElementById('assistant-input').focus();
+  const panel = document.getElementById('assistant-panel');
+  if (!panel) return;
+  panel.classList.toggle('open', _assistantOpen);
+  panel.style.transform = _assistantOpen ? 'translateX(0)' : '';
+  if (_assistantOpen) {
+    try { if (typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli(); }
+    catch (e) { console.warn('[Intelli] lazy load failed:', e); }
+    try { updateKiloWarning(); } catch (e) {}
+    try { document.getElementById('assistant-input')?.focus(); } catch (e) {}
+  }
 }
 
 function assistantQuick(text) {
