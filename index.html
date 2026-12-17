@@ -7683,7 +7683,11 @@ function applySettingsObject(s) {
   if (!s) return;
   // Mobile-first: wrap long lines by default on narrow screens so the editor
   // doesn't need sideways scrolling (which caused visual shift artifacts).
-  state.wordWrap          = s.wordWrap          ?? (typeof window !== 'undefined' && window.innerWidth < 640);
+  // On phones, always wrap: horizontal scrolling caused compositing ghosts
+  // and made the UI appear to hang when swiping back and forth.
+  state.wordWrap          = (typeof window !== 'undefined' && window.innerWidth < 640)
+    ? true
+    : (s.wordWrap ?? false);
   state.fontSize          = s.fontSize          ?? 14;
   state.tabSize           = s.tabSize           ?? 4;
   state.editorTheme       = s.editorTheme       ?? 'npp';
@@ -10028,6 +10032,20 @@ async function init() {
   }
   // Load on Intelli-using actions only — not on every tap/keystroke.
   window._ppTriggerIntelli = triggerIntelli;
+
+  // Direct touch listener for the bottom-bar Intelli button. Some mobile
+  // WebViews swallow inline onclick on this button; pointerdown is reliable.
+  try {
+    const intelliBtn = Array.from(document.querySelectorAll('button'))
+      .find(b => b.title === 'Intelli Assistant' && b.textContent.trim() === 'Intelli');
+    if (intelliBtn) {
+      intelliBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleAssistant();
+      }, { passive: false });
+    }
+  } catch (e) {}
 }
 
 // Boot the app only once every vendor library is present. If a local vendor
