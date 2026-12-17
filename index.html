@@ -1763,11 +1763,10 @@ body.theme-light #piston-stdin { color: #222; }
 #assistant-panel {
   position: fixed; top: 0; right: 0; width: 340px; height: 100dvh;
   background: #1a1a2e; border-left: 1px solid #2a2a4a;
-  display: flex; flex-direction: column; z-index: 900;
-  transform: translateX(100%); transition: transform 0.25s ease;
+  display: none; flex-direction: column; z-index: 900;
   box-shadow: -4px 0 20px rgba(0,0,0,0.5);
 }
-#assistant-panel.open { transform: translateX(0); }
+#assistant-panel.open { display: flex; right: 0; left: auto; transform: none; }
 #assistant-header {
   display: flex; align-items: center; gap: 8px; padding: 10px 12px;
   background: linear-gradient(135deg, #16213e, #0f3460);
@@ -8312,23 +8311,13 @@ function toggleAssistant() {
   const panel = document.getElementById('assistant-panel');
   if (!panel) return;
   panel.classList.toggle('open', _assistantOpen);
-  // Force visibility with inline !important declarations so no cascade rule
-  // can keep the panel translated off-screen.
+  showToast(_assistantOpen ? 'Intelli Assistant opened' : 'Intelli Assistant closed');
   if (_assistantOpen) {
-    panel.style.setProperty('display', 'flex', 'important');
-    panel.style.setProperty('transform', 'translateX(0)', 'important');
-    panel.style.setProperty('right', '0', 'important');
-    panel.style.setProperty('z-index', '9999', 'important');
-    showToast('Intelli Assistant opened');
     try { if (typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli(); }
     catch (e) { console.warn('[Intelli] lazy load failed:', e); }
     try { updateKiloWarning(); } catch (e) {}
-    try { document.getElementById('assistant-input')?.focus(); } catch (e) {}
-  } else {
-    panel.style.removeProperty('transform');
-    panel.style.removeProperty('display');
-    panel.style.removeProperty('right');
-    panel.style.removeProperty('z-index');
+    // Focus without scrolling the page; the assistant input is visible now.
+    try { document.getElementById('assistant-input')?.focus({ preventScroll: true }); } catch (e) {}
   }
 }
 
@@ -10033,19 +10022,6 @@ async function init() {
   // Load on Intelli-using actions only — not on every tap/keystroke.
   window._ppTriggerIntelli = triggerIntelli;
 
-  // Direct touch listener for the bottom-bar Intelli button. Some mobile
-  // WebViews swallow inline onclick on this button; pointerdown is reliable.
-  try {
-    const intelliBtn = Array.from(document.querySelectorAll('button'))
-      .find(b => b.title === 'Intelli Assistant' && b.textContent.trim() === 'Intelli');
-    if (intelliBtn) {
-      intelliBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleAssistant();
-      }, { passive: false });
-    }
-  } catch (e) {}
 }
 
 // Boot the app only once every vendor library is present. If a local vendor
