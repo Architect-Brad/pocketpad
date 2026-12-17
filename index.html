@@ -2179,6 +2179,23 @@ body.theme-light #selection-bar button:active { color: #fff; }
 #repl-prompt { color: var(--npp-accent); }
 #repl-input { color: var(--npp-text); }
 
+/* Kilo free-tier warning */
+.kilo-warning {
+  display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0;
+  padding: 10px 12px; background: rgba(232,200,90,.10);
+  border-bottom: 1px solid rgba(232,200,90,.35); color: #e8c85a;
+  font-size: 11.5px; line-height: 1.45;
+}
+.kilo-warning-text { flex: 1; }
+.kilo-warning button {
+  flex-shrink: 0; background: transparent; border: 1px solid rgba(232,200,90,.5);
+  color: #e8c85a; border-radius: 6px; font-family: var(--font-ui);
+  font-size: 11px; font-weight: bold; padding: 6px 10px; min-height: 32px; cursor: pointer;
+}
+.kilo-warning button:hover { background: rgba(232,200,90,.15); }
+body.theme-light .kilo-warning { color: #8a6d00; background: rgba(138,109,0,.08); }
+body.theme-light .kilo-warning button { color: #8a6d00; border-color: rgba(138,109,0,.5); }
+
 /* Assistant panel: drop the off-palette purple/blue, follow the app theme vars */
 #assistant-panel { background: var(--npp-bg2); border-left-color: var(--npp-border); }
 #assistant-header { background: var(--npp-bg3); border-bottom-color: var(--npp-border); }
@@ -2832,6 +2849,7 @@ body.theme-light .pwa-action { color: #fff; }
           <div class="toggle-thumb"></div>
         </label>
         <select id="select-llm-provider" class="snippet-select" onchange="onLlmProviderChange()" style="width:100%">
+          <option value="kilo">Kilo Code (Free, no key)</option>
           <option value="">Not set</option>
           <option value="anthropic">Anthropic (Claude)</option>
           <option value="openai">OpenAI-compatible</option>
@@ -3114,6 +3132,10 @@ body.theme-light .pwa-action { color: #fff; }
     <button id="assistant-clear" onclick="clearAssistantHistory()" title="Clear history" style="background:none;border:none;color:#75715e;cursor:pointer;font-size:14px;padding:4px 8px;">Clear</button>
     <button id="assistant-close" onclick="toggleAssistant()">&times;</button>
   </div>
+  <div id="kilo-warning" class="kilo-warning" style="display:none">
+    <span class="kilo-warning-text"><strong>⚠ Kilo Code Free is in use.</strong> Your prompts may be logged and used to train models. Avoid sensitive code or secrets.</span>
+    <button type="button" onclick="disableKilo()" title="Turn off Kilo and use the offline assistant">Turn off</button>
+  </div>
   <div id="assistant-messages">
     <div class="assistant-msg assistant">
       <div class="msg-avatar">P</div>
@@ -3330,7 +3352,7 @@ const state = {
   judge0Base: 'https://ce.judge0.com',
   eol: 'LF',
   fileTreeFilter: '',
-  llm: { enabled: false, provider: '', endpoint: '', apiKey: '', model: '', tools: true },
+  llm: { enabled: true, provider: 'kilo', endpoint: 'https://ai-gateway.kilo.ai/api/v1/chat/completions', apiKey: '', model: 'kilo-auto/free', tools: true, kiloNotice: false },
 };
 
 // ===================== LANGUAGE CONFIG =====================
@@ -5358,6 +5380,7 @@ async function mergedCompletionHint(cm) {
 function triggerWordCompletion(cm, explicit) {
   if (!state.wordCompletion) return;
   if (!cm) return;
+  if (explicit && typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli();
   cm.state._acExplicit = !!explicit;
   try {
     cm.showHint({
@@ -7723,15 +7746,24 @@ function applySettingsObject(s) {
   }
 
   if (s.llm && typeof s.llm === 'object') {
+    // Kilo free is the default for fresh/unconfigured installs. If a user had
+    // previously chosen a provider, preserve that choice (including opt-out).
+    const hadProvider = typeof s.llm.provider === 'string' && !!s.llm.provider;
+    const prov = hadProvider ? s.llm.provider : 'kilo';
     state.llm = {
-      enabled: !!s.llm.enabled,
-      provider: typeof s.llm.provider === 'string' ? s.llm.provider : '',
-      endpoint: typeof s.llm.endpoint === 'string' ? s.llm.endpoint : '',
+      enabled: hadProvider ? !!s.llm.enabled : true,
+      provider: prov,
+      endpoint: typeof s.llm.endpoint === 'string' && s.llm.endpoint
+        ? s.llm.endpoint
+        : (prov === 'kilo' ? 'https://ai-gateway.kilo.ai/api/v1/chat/completions' : ''),
       apiKey: typeof s.llm.apiKey === 'string' ? s.llm.apiKey : '',
-      model: typeof s.llm.model === 'string' ? s.llm.model : '',
+      model: typeof s.llm.model === 'string' && s.llm.model
+        ? s.llm.model
+        : (prov === 'kilo' ? 'kilo-auto/free' : ''),
       // Editor tools are opt-in but default ON for existing installs.
       tools: s.llm.tools !== false,
     };
+    updateKiloWarning();
   }
 }
 
@@ -8272,6 +8304,8 @@ let _assistantHistory = [];
 function toggleAssistant() {
   _assistantOpen = !_assistantOpen;
   document.getElementById('assistant-panel').classList.toggle('open', _assistantOpen);
+  if (_assistantOpen && typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli();
+  updateKiloWarning();
   if (_assistantOpen) document.getElementById('assistant-input').focus();
 }
 
@@ -8804,6 +8838,28 @@ function loadLlmModule() {
   return _llmModule;
 }
 
+/** Show the Kilo free-tier training warning while that provider is active. */
+function updateKiloWarning() {
+  const el = document.getElementById('kilo-warning');
+  if (!el) return;
+  const on = !!(state.llm && state.llm.enabled && state.llm.provider === 'kilo');
+  el.style.display = on ? 'flex' : 'none';
+}
+
+/** One-tap opt-out: disable the LLM entirely and fall back to offline NLP. */
+function disableKilo() {
+  state.llm.enabled = false;
+  state.llm.provider = '';
+  persistSession();
+  const toggle = document.getElementById('toggle-llm');
+  const sel = document.getElementById('select-llm-provider');
+  if (toggle) toggle.checked = false;
+  if (sel) sel.value = '';
+  updateKiloWarning();
+  updateLlmHint();
+  showToast('Kilo off — using the offline assistant');
+}
+
 function saveLlmSettings() {
   state.llm.enabled = document.getElementById('toggle-llm').checked;
   state.llm.provider = document.getElementById('select-llm-provider').value;
@@ -8814,6 +8870,7 @@ function saveLlmSettings() {
   if (toolsToggle) state.llm.tools = toolsToggle.checked;
   persistSession();
   updateLlmHint();
+  updateKiloWarning();
 }
 
 /** Enable/disable the editor tools the LLM may call. */
@@ -8842,6 +8899,7 @@ function onLlmProviderChange() {
   else epInput.style.display = 'none';
   persistSession();
   updateLlmHint();
+  updateKiloWarning();
 }
 
 function toggleLlmEnabled() {
@@ -8858,6 +8916,10 @@ function updateLlmHint() {
   }
   if (state.llm.provider === 'custom' && !state.llm.endpoint) {
     hint.textContent = 'Enter the endpoint URL for your local or proxy server.';
+    return;
+  }
+  if (state.llm.provider === 'kilo') {
+    hint.textContent = 'Kilo free tier — no API key needed. ⚠ Prompts may be logged/trained; turn off above to use the offline assistant. Shared IP limit: 200 req/hr.';
     return;
   }
   if (state.llm.provider !== 'custom' && !state.llm.apiKey) {
@@ -8901,12 +8963,7 @@ function hydrateLlmSettings() {
   const toolsToggle = document.getElementById('toggle-llm-tools');
   if (toolsToggle) toolsToggle.checked = cfg.tools !== false;
   updateLlmHint();
-}
-
-function providerDefaults(name) {
-  const p = PROVIDERS[name];
-  if (!p) return null;
-  return { endpoint: p.endpoint, model: p.defaultModel };
+  updateKiloWarning();
 }
 
 // ===================== COMMAND PALETTE =====================
@@ -9818,8 +9875,20 @@ function buildEditorApi() {
       return { id: tab.id, filename: tab.filename, language: tab.lang?.name, cm: tab.cm };
     },
 
-    switchTab: (id) => { switchTab(id); return true; },
+    switchTab: (id) => {
+      // Use the wrapped switcher when Intelli is installed so the engine doc
+      // stays in sync for tool-driven tab changes.
+      const sw = typeof window._ppSwitchTab === 'function' ? window._ppSwitchTab : switchTab;
+      sw(id);
+      return true;
+    },
     closeTab: (id) => { closeTab(id); return true; },
+    saveFile: (id) => {
+      const tab = getTab(id) || getActiveTab();
+      if (!tab) return false;
+      if (state.activeTab !== tab.id) switchTab(tab.id);
+      return saveFile();
+    },
 
     setLanguage: (tabId, language) => {
       const tab = getTab(tabId);
@@ -9908,6 +9977,15 @@ async function init() {
   }
   renderFileTree();
 
+  // One-time first-run notice that Kilo's free tier may train on prompts.
+  try {
+    if (state.llm && state.llm.enabled && state.llm.provider === 'kilo' && !state.llm.kiloNotice) {
+      state.llm.kiloNotice = true;
+      showToast('Kilo Code Free is active — prompts may be logged/trained. Settings → LLM Assistant to turn off.', '', 9000);
+      persistSession();
+    }
+  } catch (e) {}
+
   // PWA launch params: manifest shortcuts, share target, OS-opened files
   handlePwaLaunch();
   window._ppBooted = true;
@@ -9929,8 +10007,8 @@ async function init() {
       showToast('Intelli engine failed to load', 'error');
     });
   }
-  document.addEventListener('keydown', triggerIntelli, { once: false });
-  document.addEventListener('click', triggerIntelli, { once: false });
+  // Load on Intelli-using actions only — not on every tap/keystroke.
+  window._ppTriggerIntelli = triggerIntelli;
 }
 
 // Boot the app only once every vendor library is present. If a local vendor

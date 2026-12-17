@@ -16,7 +16,7 @@ A **mobile-first code editor** that runs entirely in the browser — multi-tab e
 | **Editor** | Multi-tab CodeMirror, 20+ languages, find/replace, **hybrid autocomplete** (keywords · builtins · snippets · doc words), themes |
 | **Files** | File tree with filter, drag-and-drop open, open folder (Chromium), save via File System Access, export ZIP |
 | **Run** | Remote code execution via **Judge0 CE** (default) + **Piston API** (custom URL/token) · local JS/Python fallback · HTML & Markdown preview |
-| **Assistant** | Offline NLP assistant, or an LLM (Anthropic / OpenAI / Google AI Studio / Groq / OpenRouter / custom) with **tool calling** — it can create files, insert and replace code, rename symbols, and run the program |
+| **Assistant** | Offline NLP assistant, or an LLM (**Kilo Code free by default** — no key needed; Anthropic / OpenAI / Google AI Studio / Groq / OpenRouter / custom also supported) with **tool calling** — it can create files, insert and replace code, rename symbols, and run the program. Kilo free tier may log prompts for training: a visible warning and one-tap “Turn off” switch to the offline assistant. |
 | **GitHub** | Browse repos, open files, commit & push, simple diff |
 | **Shell** | xterm + WebSocket (Termux + `ttyd`) |
 | **Extras** | Document map, snippets, spell check, command palette, keyboard shortcuts sheet |
@@ -107,6 +107,7 @@ In PocketPad: **Shell → Connect** → `ws://localhost:7681`
 - **Code execution** defaults to the public [Piston](https://emkc.org/api/v2/piston) API (`emkc.org`). Requires network. Toggle **Settings → Run via Piston API** off to use the in-browser JS/Python sandboxes instead.
 - Optional **stdin** appears in the console when Piston is active.
 - The **spell-check dictionary is vendored** (`vendor/jsdelivr/dictionary-en@4/`) and precached, so spell check works offline.
+- **Kilo Code free tier is the default LLM provider** (no API key required, shared IP limit of 200 requests/hour). Kilo free models **may log prompts and use them for training**: don't send secrets or sensitive code. A warning is shown on first run and whenever the assistant opens; use **Settings → LLM Assistant → toggle off**, or the **Turn off** button in the assistant panel, to fall back to the offline assistant.
 - **GitHub PAT** is stored in the browser for the GitHub panel — use a fine-scoped token and sign out on shared devices.
 - **Open folder** and native save need a secure context (HTTPS or localhost) and a Chromium-based browser.
 
