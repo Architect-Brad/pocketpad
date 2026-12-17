@@ -8308,12 +8308,23 @@ function toggleAssistant() {
   const panel = document.getElementById('assistant-panel');
   if (!panel) return;
   panel.classList.toggle('open', _assistantOpen);
-  panel.style.transform = _assistantOpen ? 'translateX(0)' : '';
+  // Force visibility with inline !important declarations so no cascade rule
+  // can keep the panel translated off-screen.
   if (_assistantOpen) {
+    panel.style.setProperty('display', 'flex', 'important');
+    panel.style.setProperty('transform', 'translateX(0)', 'important');
+    panel.style.setProperty('right', '0', 'important');
+    panel.style.setProperty('z-index', '9999', 'important');
+    showToast('Intelli Assistant opened');
     try { if (typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli(); }
     catch (e) { console.warn('[Intelli] lazy load failed:', e); }
     try { updateKiloWarning(); } catch (e) {}
     try { document.getElementById('assistant-input')?.focus(); } catch (e) {}
+  } else {
+    panel.style.removeProperty('transform');
+    panel.style.removeProperty('display');
+    panel.style.removeProperty('right');
+    panel.style.removeProperty('z-index');
   }
 }
 
