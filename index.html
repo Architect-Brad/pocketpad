@@ -1845,6 +1845,56 @@ body.theme-light #piston-stdin { color: #222; }
 }
 .assistant-tool.tool-error .tool-icon { color: #f92672; }
 .assistant-tool.tool-error .tool-name { color: #f92672; }
+/* Terminal-style inline command logs */
+.assistant-head-btn {
+  background: none; border: 1px solid var(--npp-border2); color: var(--npp-text2);
+  border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1;
+  width: 32px; height: 32px; flex-shrink: 0; padding: 0;
+}
+.assistant-head-btn:hover { color: var(--npp-accent); border-color: var(--npp-accent); }
+.chat-threads {
+  flex-shrink: 0; max-height: 42%; overflow-y: auto; background: var(--npp-bg3);
+  border-bottom: 1px solid var(--npp-border);
+}
+.chat-threads-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; font-size: 11px; font-weight: 700; color: var(--npp-text2);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.chat-threads-head button {
+  background: none; border: none; color: var(--npp-text3); cursor: pointer;
+  font-size: 16px; min-width: 32px; min-height: 32px;
+}
+.chat-thread-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: none; border: none; border-top: 1px solid var(--npp-border);
+  color: var(--npp-text); padding: 10px 12px; cursor: pointer; font-family: inherit;
+}
+.chat-thread-item:hover { background: var(--npp-tab-hover); }
+.chat-thread-item.active { border-left: 3px solid var(--npp-accent); }
+.chat-thread-main { flex: 1; min-width: 0; }
+.chat-thread-title {
+  display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-thread-meta { display: block; font-size: 10px; color: var(--npp-text3); margin-top: 2px; }
+.chat-thread-del {
+  flex-shrink: 0; background: none; border: none; color: var(--npp-text3);
+  cursor: pointer; font-size: 15px; min-width: 36px; min-height: 36px;
+}
+.chat-thread-del:hover { color: var(--npp-danger); }
+.chat-thread-empty { padding: 14px 12px; font-size: 12px; color: var(--npp-text3); }
+.assistant-tool { flex-wrap: wrap; font-family: ui-monospace, 'Courier New', monospace; }
+.assistant-tool .tool-dur { flex: 0 0 auto; color: var(--npp-text3); font-size: 10px; }
+.assistant-tool.tool-expandable { cursor: pointer; }
+.assistant-tool .tool-output {
+  display: none; flex: 1 1 100%; margin-top: 6px; padding: 6px 8px;
+  background: var(--npp-bg); border: 1px solid var(--npp-border); border-radius: 5px;
+  font-size: 10.5px; line-height: 1.45; color: var(--npp-text2);
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 140px; overflow-y: auto;
+  user-select: text; -webkit-user-select: text;
+}
+.assistant-tool.open .tool-output { display: block; }
 .msg-body pre {
   background: #0a0a1a; border: 1px solid #2a2a4a; border-radius: 6px;
   padding: 8px; margin: 6px 0; overflow-x: auto; max-width: 100%; box-sizing: border-box;
@@ -3139,12 +3189,21 @@ body.theme-light .pwa-action { color: #fff; }
       <span>PocketPad Intelli</span>
       <small>NLP-powered code assistant</small>
     </div>
-    <button id="assistant-clear" onclick="clearAssistantHistory()" title="Clear history" style="background:none;border:none;color:#75715e;cursor:pointer;font-size:14px;padding:4px 8px;">Clear</button>
+    <button class="assistant-head-btn" onclick="newChatConversation()" title="New chat" aria-label="New chat">+</button>
+    <button class="assistant-head-btn" onclick="toggleChatThreads()" title="Past conversations" aria-label="Past conversations">&#9776;</button>
+    <button id="assistant-clear" onclick="clearAssistantHistory()" title="Clear this chat" style="background:none;border:none;color:#75715e;cursor:pointer;font-size:14px;padding:4px 8px;">Clear</button>
     <button id="assistant-close" onclick="toggleAssistant()">&times;</button>
   </div>
   <div id="kilo-warning" class="kilo-warning" style="display:none">
     <span class="kilo-warning-text"><strong>⚠ Kilo Code Free is in use.</strong> Your prompts may be logged and used to train models. Avoid sensitive code or secrets.</span>
     <button type="button" onclick="disableKilo()" title="Turn off Kilo and use the offline assistant">Turn off</button>
+  </div>
+  <div id="chat-threads" class="chat-threads" style="display:none">
+    <div class="chat-threads-head">
+      <span>Past conversations</span>
+      <button type="button" onclick="toggleChatThreads(true)" aria-label="Close conversations">&times;</button>
+    </div>
+    <div id="chat-thread-list"></div>
   </div>
   <div id="assistant-messages">
     <div class="assistant-msg assistant">
@@ -8428,6 +8487,267 @@ const NLP = (() => {
 let _assistantOpen = false;
 let _assistantHistory = [];
 
+// ===================== PAST CONVERSATIONS (IndexedDB primary) =====================
+// Threads live in IndexedDB ('npp-mobile' kv store) so long histories don't
+// blow the localStorage quota. A tiny index (ids/titles/counts) is mirrored
+// to localStorage for instant list rendering, and the full payload falls
+// back to localStorage (trimmed) when IndexedDB is unavailable.
+const CHAT_IDB_KEY = 'npp_chat_conversations_v1';
+const CHAT_LS_INDEX = 'npp_chat_index_v1';
+const CHAT_LS_FALLBACK = 'npp_chat_conversations_ls';
+const CHAT_MAX_THREADS = 25;
+const CHAT_MAX_MSGS = 200;
+let _chatThreads = [];
+let _chatActiveId = null;
+let _chatLoaded = false;
+
+function chatWelcomeHTML() {
+  return `<div class="assistant-msg assistant"><div class="msg-avatar">P</div><div><div class="msg-body">Hi! I'm <strong>PocketPad Intelli</strong> — your coding assistant. I can explain code, find bugs, suggest refactors, generate code, and — if you enable <strong>editor tools</strong> in Settings — actually <strong>edit your files</strong>: create them, insert and replace code, rename symbols, and run the program.</div><div class="msg-time">just now</div></div></div>`;
+}
+
+function chatTimeLabel(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), now = new Date();
+  const hm = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  if (d.toDateString() === now.toDateString()) return hm;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday ' + hm;
+  return d.toLocaleDateString() + ' ' + hm;
+}
+
+function chatThreadTitle(messages) {
+  const firstUser = (messages || []).find(m => m.role === 'user' && m.text);
+  if (!firstUser) return 'New conversation';
+  const s = firstUser.text.replace(/\s+/g, ' ').trim();
+  return s.length > 42 ? s.slice(0, 42) + '…' : s;
+}
+
+function getActiveChatThread(create) {
+  let th = _chatThreads.find(x => x.id === _chatActiveId);
+  if (!th && create) {
+    th = {
+      id: 'chat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      title: 'New conversation', createdAt: Date.now(), updatedAt: Date.now(),
+      messages: _assistantHistory,
+    };
+    _chatThreads.unshift(th);
+    _chatActiveId = th.id;
+  }
+  return th || null;
+}
+
+function syncChatThread() {
+  const th = getActiveChatThread(true);
+  if (!th) return;
+  th.messages = _assistantHistory;
+  th.updatedAt = Date.now();
+  const title = chatThreadTitle(_assistantHistory);
+  if (title !== 'New conversation') th.title = title;
+}
+
+let _chatSaveTimer = null;
+function saveChatConversations(immediate) {
+  // persistSession() can fire on nearly every keystroke — coalesce those
+  // writes; explicit actions (new/switch/delete/clear, page-hide) pass true.
+  if (!immediate) {
+    clearTimeout(_chatSaveTimer);
+    _chatSaveTimer = setTimeout(() => saveChatConversations(true), 600);
+    return;
+  }
+  clearTimeout(_chatSaveTimer);
+  syncChatThread();
+  _chatThreads.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  _chatThreads = _chatThreads.slice(0, CHAT_MAX_THREADS);
+  const payload = {
+    activeId: _chatActiveId,
+    threads: _chatThreads.map(th => ({ ...th, messages: (th.messages || []).slice(-CHAT_MAX_MSGS) })),
+  };
+  // Lightweight index for instant rendering.
+  try {
+    localStorage.setItem(CHAT_LS_INDEX, JSON.stringify({
+      activeId: payload.activeId,
+      threads: payload.threads.map(th => ({ id: th.id, title: th.title, updatedAt: th.updatedAt, count: th.messages.length })),
+    }));
+  } catch (e) {}
+  const fallback = () => {
+    try {
+      const slim = { activeId: payload.activeId, threads: payload.threads.slice(0, 5).map(th => ({ ...th, messages: th.messages.slice(-50) })) };
+      localStorage.setItem(CHAT_LS_FALLBACK, JSON.stringify(slim));
+    } catch (e) {}
+  };
+  try {
+    const p = idbSet(CHAT_IDB_KEY, payload);
+    if (p && typeof p.then === 'function') {
+      p.then(() => { try { localStorage.removeItem(CHAT_LS_FALLBACK); } catch (e) {} }).catch(fallback);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+
+async function loadChatConversations() {
+  if (_chatLoaded) return;
+  let payload = null;
+  try { payload = await idbGet(CHAT_IDB_KEY); } catch (e) {}
+  if (!payload || !Array.isArray(payload.threads)) {
+    try {
+      const raw = localStorage.getItem(CHAT_LS_FALLBACK);
+      if (raw) payload = JSON.parse(raw);
+    } catch (e) {}
+  }
+  if (payload && Array.isArray(payload.threads) && payload.threads.length) {
+    _chatThreads = payload.threads
+      .filter(th => th && Array.isArray(th.messages))
+      .map(th => ({
+        id: String(th.id || ('chat_' + Math.random().toString(36).slice(2, 8))),
+        title: th.title || chatThreadTitle(th.messages),
+        createdAt: th.createdAt || Date.now(), updatedAt: th.updatedAt || th.createdAt || Date.now(),
+        messages: th.messages.slice(-CHAT_MAX_MSGS),
+      }));
+    _chatActiveId = payload.activeId && _chatThreads.some(th => th.id === payload.activeId)
+      ? payload.activeId
+      : (_chatThreads.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0]?.id || null);
+    const active = _chatThreads.find(th => th.id === _chatActiveId);
+    if (active) _assistantHistory = active.messages;
+  } else if (_assistantHistory.length) {
+    // Migrate the legacy single-history array into a thread.
+    const th = {
+      id: 'chat_' + Date.now().toString(36),
+      title: chatThreadTitle(_assistantHistory),
+      createdAt: Date.now(), updatedAt: Date.now(), messages: _assistantHistory,
+    };
+    _chatThreads = [th];
+    _chatActiveId = th.id;
+    saveChatConversations(true);
+  }
+  _chatLoaded = true;
+  renderActiveConversation();
+}
+
+function renderActiveConversation() {
+  const container = document.getElementById('assistant-messages');
+  if (!container) return;
+  if (!_assistantHistory.length) {
+    if (!container.querySelector('.assistant-msg')) container.innerHTML = chatWelcomeHTML();
+    return;
+  }
+  container.innerHTML = '';
+  for (const m of _assistantHistory) {
+    appendAssistantMsg(m.role === 'assistant' ? 'assistant' : 'user', m.text || '',
+      { ts: m.ts, toolLog: m.role === 'assistant' ? m.toolLog : undefined });
+  }
+  container.scrollTop = container.scrollHeight;
+}
+
+function renderChatThreadList() {
+  const list = document.getElementById('chat-thread-list');
+  if (!list) return;
+  syncChatThread();
+  list.innerHTML = '';
+  const threads = _chatThreads.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!threads.length) {
+    const empty = document.createElement('div');
+    empty.className = 'chat-thread-empty';
+    empty.textContent = 'No past conversations yet.';
+    list.appendChild(empty);
+    return;
+  }
+  threads.forEach(th => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'chat-thread-item' + (th.id === _chatActiveId ? ' active' : '');
+    const main = document.createElement('span');
+    main.className = 'chat-thread-main';
+    const title = document.createElement('span');
+    title.className = 'chat-thread-title';
+    title.textContent = th.title || 'Conversation';
+    const meta = document.createElement('span');
+    meta.className = 'chat-thread-meta';
+    meta.textContent = `${(th.messages || []).length} message(s) · ${chatTimeLabel(th.updatedAt)}`;
+    main.appendChild(title); main.appendChild(meta);
+    const del = document.createElement('span');
+    del.className = 'chat-thread-del';
+    del.textContent = '×';
+    del.title = 'Delete conversation';
+    del.addEventListener('click', (ev) => { ev.stopPropagation(); deleteChatConversation(th.id); });
+    item.appendChild(main); item.appendChild(del);
+    item.addEventListener('click', () => switchChatConversation(th.id));
+    list.appendChild(item);
+  });
+}
+
+function toggleChatThreads(forceClose) {
+  const el = document.getElementById('chat-threads');
+  if (!el) return;
+  const show = forceClose === true ? false : el.style.display === 'none';
+  el.style.display = show ? '' : 'none';
+  if (show) loadChatConversations().then(() => renderChatThreadList()).catch(() => renderChatThreadList());
+}
+
+function abortAssistantTurn() {
+  if (_llmAbort) { try { _llmAbort.abort(); } catch (e) {} _llmAbort = null; }
+  _llmSeq++;
+}
+
+function newChatConversation() {
+  toggleChatThreads(true);
+  if (!_assistantHistory.length) { document.getElementById('assistant-input')?.focus({ preventScroll: true }); return; }
+  abortAssistantTurn();
+  saveChatConversations(true);
+  const th = {
+    id: 'chat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+    title: 'New conversation', createdAt: Date.now(), updatedAt: Date.now(), messages: [],
+  };
+  _chatThreads.unshift(th);
+  _chatActiveId = th.id;
+  _assistantHistory = th.messages;
+  const container = document.getElementById('assistant-messages');
+  if (container) container.innerHTML = chatWelcomeHTML();
+  saveChatConversations(true);
+  document.getElementById('assistant-input')?.focus({ preventScroll: true });
+  showToast('New chat started');
+}
+
+function switchChatConversation(id) {
+  if (id === _chatActiveId) { toggleChatThreads(true); return; }
+  const th = _chatThreads.find(x => x.id === id);
+  if (!th) return;
+  abortAssistantTurn();
+  saveChatConversations(true);
+  _chatActiveId = id;
+  _assistantHistory = th.messages || [];
+  if (!_assistantHistory.length) {
+    const container = document.getElementById('assistant-messages');
+    if (container) container.innerHTML = chatWelcomeHTML();
+  } else renderActiveConversation();
+  saveChatConversations(true);
+  toggleChatThreads(true);
+  document.getElementById('assistant-input')?.focus({ preventScroll: true });
+}
+
+function deleteChatConversation(id) {
+  const th = _chatThreads.find(x => x.id === id);
+  if (!th) return;
+  if (!confirm(`Delete conversation "${th.title || 'this chat'}"? This cannot be undone.`)) return;
+  const wasActive = id === _chatActiveId;
+  _chatThreads = _chatThreads.filter(x => x.id !== id);
+  if (wasActive) {
+    abortAssistantTurn();
+    const next = _chatThreads.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    if (next) {
+      _chatActiveId = next.id;
+      _assistantHistory = next.messages || [];
+      renderActiveConversation();
+    } else {
+      _chatActiveId = null;
+      _assistantHistory = [];
+      const container = document.getElementById('assistant-messages');
+      if (container) container.innerHTML = chatWelcomeHTML();
+    }
+  }
+  saveChatConversations(true);
+  renderChatThreadList();
+  showToast('Conversation deleted');
+}
+
 function toggleAssistant() {
   // The panel must always toggle even if an optional side-effect fails
   // (engine lazy-load, warning banner, focus).
@@ -8438,8 +8758,11 @@ function toggleAssistant() {
   if (!_assistantOpen) {
     if (_llmAbort) { try { _llmAbort.abort(); } catch (e) {} _llmAbort = null; }
     _llmSeq++;
+    const _th = document.getElementById('chat-threads');
+    if (_th) _th.style.display = 'none';
   }
   if (_assistantOpen) {
+    try { loadChatConversations().catch(() => {}); } catch (e) {}
     try { if (typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli(); }
     catch (e) { console.warn('[Intelli] lazy load failed:', e); }
     try { updateKiloWarning(); } catch (e) {}
@@ -8456,15 +8779,9 @@ function assistantQuick(text) {
 function clearAssistantHistory() {
   _assistantHistory = [];
   const container = document.getElementById('assistant-messages');
-  container.innerHTML = `
-    <div class="assistant-msg assistant">
-      <div class="msg-avatar">P</div>
-      <div>
-        <div class="msg-body">History cleared! I'm ready to help with your code. What would you like to do?</div>
-        <div class="msg-time">${new Date().getHours().toString().padStart(2,'0')}:${new Date().getMinutes().toString().padStart(2,'0')}</div>
-      </div>
-    </div>`;
+  container.innerHTML = chatWelcomeHTML();
   if (window._intelliAssistant) window._intelliAssistant.clearHistory();
+  try { saveChatConversations(true); } catch (e) {}
   try { persistSession(); } catch (e) {}
   showToast('Assistant history cleared', 'success');
 }
@@ -8491,7 +8808,7 @@ function assistantSend() {
   input.style.height = 'auto';
 
   appendAssistantMsg('user', text);
-  _assistantHistory.push({ role: 'user', text });
+  _assistantHistory.push({ role: 'user', text, ts: Date.now() });
   try { persistSession(); } catch (e) {}
 
   // Greetings are answered locally: no LLM call, no tools, no file context —
@@ -8500,7 +8817,7 @@ function assistantSend() {
     setTimeout(() => {
       const response = casualGreetingReply(text);
       appendAssistantMsg('assistant', response);
-      _assistantHistory.push({ role: 'assistant', text: response });
+      _assistantHistory.push({ role: 'assistant', text: response, ts: Date.now() });
       try { persistSession(); } catch (e) {}
     }, 120);
     return;
@@ -8513,14 +8830,14 @@ function assistantSend() {
       setTimeout(() => {
         const response = generateAssistantResponse(text);
         appendAssistantMsg('assistant', response);
-        _assistantHistory.push({ role: 'assistant', text: response });
+        _assistantHistory.push({ role: 'assistant', text: response, ts: Date.now() });
         try { persistSession(); } catch (e) {}
       }, 150 + Math.random() * 200);
     }
   }).catch(() => {
     const response = generateAssistantResponse(text);
     appendAssistantMsg('assistant', response);
-    _assistantHistory.push({ role: 'assistant', text: response });
+    _assistantHistory.push({ role: 'assistant', text: response, ts: Date.now() });
     try { persistSession(); } catch (e) {}
   });
 }
@@ -8548,6 +8865,7 @@ async function assistantSendLlm(mod, text) {
   let out = '';
   let failed = false;
   let aborted = false;
+  const toolEntries = [];
 
   // An in-flight request can be cancelled (new question asked, panel closed).
   if (_llmAbort) { try { _llmAbort.abort(); } catch {} }
@@ -8576,15 +8894,26 @@ async function assistantSendLlm(mod, text) {
         container.scrollTop = container.scrollHeight;
       },
       onToolStart: (call, label) => {
+        call._ppStart = performance.now();
         if (toolLog) { const _r = assistantToolRow(call.name, label, 'running'); call._ppRow = _r; toolLog.appendChild(_r); }
         container.scrollTop = container.scrollHeight;
       },
       onToolEnd: (call, res) => {
+        const dur = call._ppStart ? Math.round(performance.now() - call._ppStart) : null;
+        const label = agent.describeTool(call.name, call.arguments);
+        const entry = {
+          name: call.name, label, status: res?.ok === false ? 'error' : 'done', duration: dur,
+          output: '',
+        };
+        try {
+          entry.output = res?.ok === false ? String(res.error || 'failed')
+            : JSON.stringify((({ ok, ...rest }) => rest)(res || {})).slice(0, 600);
+        } catch (e) { entry.output = ''; }
+        toolEntries.push(entry);
         if (!toolLog) return;
         const last = (call._ppRow && toolLog.contains(call._ppRow)) ? call._ppRow : toolLog.lastElementChild;
         if (!last) return;
-        const row = assistantToolRow(call.name, agent.describeTool(call.name, call.arguments),
-                                    res?.ok === false ? 'error' : 'done', res);
+        const row = assistantToolRow(call.name, label, entry.status, res, dur);
         toolLog.replaceChild(row, last);
         container.scrollTop = container.scrollHeight;
       },
@@ -8618,43 +8947,74 @@ async function assistantSendLlm(mod, text) {
     target.innerHTML = formatAssistantResponse(out);
   }
 
-  _assistantHistory.push({ role: 'assistant', text: out });
+  _assistantHistory.push({ role: 'assistant', text: out, ts: Date.now(), toolLog: toolEntries.length ? toolEntries : undefined });
   try { persistSession(); } catch (e) {}
 }
 
 /** One row of tool activity in the chat. */
-function assistantToolRow(name, label, status, result) {
+function assistantToolRow(name, label, status, result, durationMs) {
   const row = document.createElement('div');
   row.className = 'assistant-tool tool-' + status;
   const icon = status === 'error' ? '✕' : status === 'running' ? '⋯' : '✓';
-  const detail = status === 'error' && result ? (result.error || 'failed') : label;
+  const detail = status === 'error' && result ? (result.error || result.output || 'failed') : label;
+  let output = '';
+  if (result) {
+    if (typeof result.output === 'string' && result.output) output = result.output;
+    else if (status === 'error' && result.error) output = String(result.error);
+    else if (status !== 'running') {
+      try {
+        const { ok, ...rest } = result;
+        output = JSON.stringify(rest);
+      } catch (e) { output = ''; }
+    }
+  }
+  const dur = (durationMs != null && status !== 'running')
+    ? `<span class="tool-dur">${durationMs}ms</span>` : '';
   row.innerHTML =
     `<span class="tool-icon">${icon}</span>` +
     `<span class="tool-name">${escapeHtml(name)}</span>` +
-    `<span class="tool-detail">${escapeHtml(String(detail))}</span>`;
+    `<span class="tool-detail">${escapeHtml(String(detail || ''))}</span>` +
+    dur +
+    (output ? `<div class="tool-output">${escapeHtml(output.slice(0, 900))}</div>` : '');
+  if (output) {
+    row.classList.add('tool-expandable');
+    row.title = 'Tap to show/hide output';
+    row.addEventListener('click', () => row.classList.toggle('open'));
+  }
   return row;
 }
 
-function appendAssistantMsg(role, text) {
+function appendAssistantMsg(role, text, opts) {
+  opts = opts || {};
   const container = document.getElementById('assistant-messages');
   const div = document.createElement('div');
   div.className = `assistant-msg ${role}`;
-  const now = new Date();
-  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const ts = opts.ts || Date.now();
+  const time = chatTimeLabel(ts);
 
   if (role === 'assistant') {
     div.innerHTML = `
       <div class="msg-avatar">P</div>
       <div>
+        <div class="assistant-tool-log"></div>
         <div class="msg-body">${formatAssistantResponse(text)}</div>
-        <div class="msg-time">${time}</div>
+        <div class="msg-time">${escapeHtml(time)}</div>
       </div>`;
+    if (opts.toolLog && opts.toolLog.length) {
+      const logEl = div.querySelector('.assistant-tool-log');
+      opts.toolLog.forEach(e => {
+        const st = e.status === 'error' ? 'error' : 'done';
+        logEl.appendChild(assistantToolRow(e.name, e.label || '',
+          st, { output: e.output, error: st === 'error' ? e.output : undefined }, e.duration));
+      });
+    }
   } else {
     div.innerHTML = `
       <div class="msg-avatar">U</div>
       <div>
         <div class="msg-body">${escapeHtml(text)}</div>
-        <div class="msg-time">${time}</div>`;
+        <div class="msg-time">${escapeHtml(time)}</div>
+      </div>`;
   }
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
@@ -9889,6 +10249,7 @@ function trimTrailing() {
       try {
         localStorage.setItem('npp_assistant_history', JSON.stringify(_assistantHistory.slice(-50)));
       } catch {}
+      try { saveChatConversations(arguments[0] === true); } catch (e) {}
       return _origPersist.apply(this, arguments);
     };
     persistSession = wrappedPersist;
@@ -9897,6 +10258,8 @@ function trimTrailing() {
     const saved = JSON.parse(localStorage.getItem('npp_assistant_history') || '[]');
     if (saved.length) _assistantHistory = saved;
   } catch {}
+  // Upgrade the loaded legacy history into IndexedDB-backed threads.
+  loadChatConversations().catch(() => {});
 })();
 
 // ===================== INIT =====================
