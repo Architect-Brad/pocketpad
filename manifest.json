@@ -2,18 +2,27 @@
   "name": "PocketPad",
   "short_name": "PocketPad",
   "id": "./index.html",
-  "description": "Mobile code editor — zero-build PWA with run, GitHub, shell, and file tree",
+  "description": "Mobile code editor \u2014 zero-build PWA with run, GitHub, shell, and file tree",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0e1013",
   "theme_color": "#0e1013",
-  "launch_handler": { "client_mode": "navigate-existing" },
-  "categories": ["developer", "productivity", "utilities"],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "categories": [
+    "developer",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./logo.svg",
@@ -46,28 +55,48 @@
       "short_name": "New",
       "description": "Create a new editor tab",
       "url": "./index.html?action=newtab",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Run Code",
       "short_name": "Run",
       "description": "Open the console and run the current file",
       "url": "./index.html?action=run",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Intelli Assistant",
       "short_name": "Assistant",
       "description": "Open the Intelli assistant",
       "url": "./index.html?action=intelli",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "GitHub",
       "short_name": "GitHub",
       "description": "Open the GitHub panel",
       "url": "./index.html?action=github",
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "share_target": {
@@ -83,15 +112,59 @@
     {
       "action": "./index.html",
       "accept": {
-        "text/html": [".html", ".htm"],
-        "text/css": [".css"],
-        "application/json": [".json"],
-        "text/markdown": [".md"],
-        "text/javascript": [".js", ".mjs"],
-        "text/x-python": [".py"],
-        "text/plain": [".txt", ".log", ".jsx", ".ts", ".tsx", ".go", ".rs", ".c", ".cpp", ".cc", ".java", ".rb", ".php", ".lua", ".sh"]
+        "text/html": [
+          ".html",
+          ".htm"
+        ],
+        "text/css": [
+          ".css"
+        ],
+        "application/json": [
+          ".json"
+        ],
+        "text/markdown": [
+          ".md"
+        ],
+        "text/javascript": [
+          ".js",
+          ".mjs"
+        ],
+        "text/x-python": [
+          ".py"
+        ],
+        "text/plain": [
+          ".txt",
+          ".log",
+          ".jsx",
+          ".ts",
+          ".tsx",
+          ".go",
+          ".rs",
+          ".c",
+          ".cpp",
+          ".cc",
+          ".java",
+          ".rb",
+          ".php",
+          ".lua",
+          ".sh"
+        ],
+        "text/csv": [
+          ".csv"
+        ],
+        "text/xml": [
+          ".xml"
+        ],
+        "image/svg+xml": [
+          ".svg"
+        ]
       },
-      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }],
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ],
       "launch_type": "single-client"
     }
   ]

@@ -4,7 +4,7 @@ importScripts('./sw-cache.js');
 
 // Bump the cache name when the precache manifest (sw-cache.js) changes —
 // the browser only reinstalls the worker when sw.js itself changes.
-const CACHE = 'pocketpad-v17';
+const CACHE = 'pocketpad-v18';
 const CDN_CACHE = 'pocketpad-cdn-v1';
 
 self.addEventListener('install', (event) => {
@@ -54,11 +54,11 @@ self.addEventListener('fetch', (event) => {
             .then((res) => {
               if (res && res.status === 200) {
                 const copy = res.clone();
-                caches.open(CACHE).then((cache) => cache.put(req, copy));
+                caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
               }
               return res;
             })
-            .catch(() => cached);
+            .catch(() => cached || new Response('Offline', { status: 503 }));
           return cached || fetched;
         })
       );
@@ -83,10 +83,9 @@ self.addEventListener('fetch', (event) => {
               ? await event.preloadResponse.catch(() => undefined)
               : undefined;
             const res = preload || (await fetch(req));
-            if (res && res.status === 200) {
-              const copy = res.clone();
-              caches.open(CACHE).then((cache) => cache.put(req, copy));
-            }
+            if (!res || res.status !== 200) throw new Error('network response not ok');
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
             return res;
           } catch (e) {
             const cached = await caches.match(req);
@@ -107,7 +106,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(req).then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         });
@@ -127,7 +126,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response('Offline', { status: 503 }));
       return cached || fetched;
     })
   );
