@@ -606,7 +606,6 @@ body.theme-light {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  backdrop-filter: blur(2px);
 }
 .overlay.open { display: flex; }
 
@@ -3736,9 +3735,13 @@ function renderTabBar() {
     bar.appendChild(el);
   });
   
-  // Scroll active tab into view
+  // Scroll active tab into view only when it's actually off-screen, and
+  // instantly (a smooth-scroll animation on every rebuild caused jank).
   const activeEl = bar.querySelector('.tab.active');
-  if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest' });
+  if (activeEl) {
+    const br = bar.getBoundingClientRect(), r = activeEl.getBoundingClientRect();
+    if (r.left < br.left || r.right > br.right) activeEl.scrollIntoView({ behavior: 'auto', inline: 'nearest' });
+  }
 }
 
 // Language icon badge config: [label, bg, fg]
@@ -3805,6 +3808,15 @@ function esc(s) {
 // against the tab's content version instead of running on the hot path.
 let _charCountTimer = null;
 let _charCountVer   = -1;
+// Cached status-bar elements (looked up once, not per keystroke/cursor move).
+const _statusEls = {};
+function statusEl(id) {
+  return _statusEls[id] || (_statusEls[id] = document.getElementById(id));
+}
+function setStatusText(id, txt) {
+  const el = statusEl(id);
+  if (el && el.textContent !== txt) el.textContent = txt;
+}
 
 function scheduleCharCount() {
   const tab = getActiveTab();
@@ -3816,13 +3828,13 @@ function scheduleCharCount() {
     const t = getActiveTab();
     if (!t) return;
     _charCountVer = t._ver || 0;
-    document.getElementById('status-chars').textContent = `${t.cm.getValue().length} chars`;
+    setStatusText('status-chars', `${t.cm.getValue().length} chars`);
   }, 400);
 }
 
 /** Floating Cut/Copy/Paste bar (mobile editing) — shown while text is selected. */
 function updateSelectionBar() {
-  const bar = document.getElementById('selection-bar');
+  const bar = statusEl('selection-bar');
   if (!bar) return;
   const tab = getActiveTab();
   let show = false;
@@ -3847,15 +3859,14 @@ function updateStatus() {
   const cm = tab.cm;
   const cursor = cm.getCursor();
 
-  document.getElementById('status-pos').textContent = `Ln ${cursor.line+1}, Col ${cursor.ch+1}`;
-  document.getElementById('status-lines').textContent = `${cm.lineCount()} lines`;
-  const saveEl = document.getElementById('status-save');
-  if (tab.modified) {
-    saveEl.textContent = 'Modified';
-    saveEl.className = 'status-item clickable save-modified';
-  } else {
-    saveEl.textContent = 'Saved';
-    saveEl.className = 'status-item clickable save-saved';
+  setStatusText('status-pos', `Ln ${cursor.line+1}, Col ${cursor.ch+1}`);
+  setStatusText('status-lines', `${cm.lineCount()} lines`);
+  const saveEl = statusEl('status-save');
+  if (saveEl) {
+    const want = tab.modified ? 'Modified' : 'Saved';
+    if (saveEl.textContent !== want) saveEl.textContent = want;
+    const wantCls = tab.modified ? 'status-item clickable save-modified' : 'status-item clickable save-saved';
+    if (saveEl.className !== wantCls) saveEl.className = wantCls;
   }
   updateEolStatus();
   updateSelectionBar();
@@ -3863,8 +3874,7 @@ function updateStatus() {
 }
 
 function updateEolStatus() {
-  const el = document.getElementById('status-eol');
-  if (el) el.textContent = state.eol || 'LF';
+  setStatusText('status-eol', state.eol || 'LF');
 }
 
 function toggleEol() {
@@ -4829,8 +4839,15 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ===================== RESIZE HANDLER =====================
+// Debounced, and only the ACTIVE editor is refreshed: inactive instances are
+// display:none and refresh on switchTab() anyway. Refreshing every tab on
+// every mobile resize tick (keyboard open/close, scroll bars) was pure jank.
+let _resizeTimer = null;
 window.addEventListener('resize', () => {
-  state.tabs.forEach(t => t.cm.refresh());
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    try { getActiveTab()?.cm.refresh(); } catch (e) {}
+  }, 120);
 });
 
 // Bottom toolbar: fade the right edge while more actions are off-screen,
@@ -5249,7 +5266,7 @@ function acMakeItem(text, type, detail, extra) {
 // their content version changes; the active tab is scanned as a bounded window
 // around the cursor so it stays fresh without rescanning the whole file.
 const _acWordCache = new Map();   // tabId -> { ver, words:Set }
-const AC_ACTIVE_WINDOW = 400;     // lines scanned either side of the cursor
+const AC_ACTIVE_WINDOW = 160;     // lines scanned either side of the cursor (snappy on mobile)
 
 function acCollectWords(cm, prefix) {
   if (!state.acWords) return [];
@@ -5457,10 +5474,18 @@ async function mergedCompletionHint(cm) {
   }
 }
 
-function triggerWordCompletion(cm, explicit) {
+function triggerWordCompletion(cm, explicit, _deferred) {
   if (!state.wordCompletion) return;
   if (!cm) return;
   if (explicit && typeof window._ppTriggerIntelli === 'function') window._ppTriggerIntelli();
+  // Coalesce rapid typing-triggered popups; explicit requests are instant.
+  // _deferred marks the coalesced call so it keeps non-explicit semantics
+  // (no forced engine load, minimum-prefix rules still apply).
+  if (!explicit && !_deferred) {
+    clearTimeout(cm._acTriggerTimer);
+    cm._acTriggerTimer = setTimeout(() => triggerWordCompletion(cm, false, true), 50);
+    return;
+  }
   cm.state._acExplicit = !!explicit;
   try {
     cm.showHint({
@@ -7230,6 +7255,9 @@ function renderRecentFiles() {
 
 let _docMapEnabled = false;
 let _docMapTimer   = null;
+let _docMapPanelH  = 0;
+let _docMapVpTop   = -1;
+let _docMapVpH     = -1;
 let _docMapRaf     = null;
 
 function toggleDocMap() {
@@ -7240,10 +7268,10 @@ function toggleDocMap() {
   if (_docMapEnabled) {
     setTimeout(() => {
       renderDocMap();
-      state.tabs.forEach(t => t.cm.refresh());
+      getActiveTab()?.cm.refresh();
     }, 250);
   } else {
-    state.tabs.forEach(t => t.cm.refresh());
+    getActiveTab()?.cm.refresh();
   }
 }
 
@@ -7269,6 +7297,7 @@ function renderDocMap() {
 
   // Scale: each pixel row = ~2 lines; cap at panel height
   const panelH  = panel.offsetHeight || 600;
+  _docMapPanelH = panelH; _docMapVpTop = -1; _docMapVpH = -1;
   const PX_PER_LINE = Math.max(1, Math.min(4, panelH / totalLines));
   const H       = Math.max(panelH, Math.ceil(totalLines * PX_PER_LINE));
 
@@ -7339,7 +7368,9 @@ function updateDocMapViewport(cm) {
 
   const totalLines = cm.lineCount();
   const scrollInfo = cm.getScrollInfo();
-  const panelH     = document.getElementById('docmap-wrap')?.offsetHeight || 600;
+  // offsetHeight forces layout — cache it (invalidated by renderDocMap/resize).
+  if (!_docMapPanelH) _docMapPanelH = document.getElementById('docmap-wrap')?.offsetHeight || 600;
+  const panelH     = _docMapPanelH;
   const canvasH    = canvas.height;
 
   const ratio    = canvasH / Math.max(1, totalLines);
@@ -7349,8 +7380,8 @@ function updateDocMapViewport(cm) {
   const vpTop    = Math.floor(fromLine * ratio);
   const vpHeight = Math.max(4, Math.ceil((toLine - fromLine) * ratio));
 
-  vpEl.style.top    = vpTop + 'px';
-  vpEl.style.height = vpHeight + 'px';
+  if (vpTop !== _docMapVpTop) { vpEl.style.top = vpTop + 'px'; _docMapVpTop = vpTop; }
+  if (vpHeight !== _docMapVpH) { vpEl.style.height = vpHeight + 'px'; _docMapVpH = vpHeight; }
 }
 
 // Docmap click-to-scroll
@@ -7645,7 +7676,11 @@ switchConsolePane = function(id) {
 };
 
 // Resize terminal on console panel resize
-const _origResizeObserverCB = () => { if (_fitAddon && _xtermReady) _fitAddon.fit(); };
+let _xtermResizeTimer = null;
+const _origResizeObserverCB = () => {
+  clearTimeout(_xtermResizeTimer);
+  _xtermResizeTimer = setTimeout(() => { if (_fitAddon && _xtermReady) _fitAddon.fit(); }, 120);
+};
 window.addEventListener('resize', _origResizeObserverCB);
 
 // ===================== SESSION PERSISTENCE (IndexedDB + localStorage fallback) =====================
@@ -7683,6 +7718,16 @@ function idbSet(key, value) {
   return idbOpen().then(db => new Promise((resolve, reject) => {
     const tx = db.transaction(IDB_STORE, 'readwrite');
     tx.objectStore(IDB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+
+function idbSetMany(entries) {
+  return idbOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    const store = tx.objectStore(IDB_STORE);
+    for (const [k, v] of entries) store.put(v, k);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   }));
@@ -7753,6 +7798,7 @@ function collectTabData() {
       cursor:   t.cm.getCursor(),
       scrollY:  t.cm.getScrollInfo().top,
       modified: t.modified,
+      ver: t._ver || 0,
     };
   });
 }
@@ -7768,7 +7814,9 @@ function hashStr(str) {
 function sessionSignature(tabData, settings, active, counter) {
   let s = active + '|' + counter + '|';
   for (const t of tabData) {
-    s += `${t.id}:${t.filename}:${t.langName}:${t.content.length}:${hashStr(t.content)}:${t.modified ? 1 : 0}:${t.cursor.line},${t.cursor.ch};`;
+    // _ver changes on every edit, so we only need the O(n) hash as a fallback
+    // for payloads that predate per-tab versioning.
+    s += `${t.id}:${t.filename}:${t.langName}:${t.content.length}:${t.ver ?? hashStr(t.content)}:${t.modified ? 1 : 0}:${t.cursor.line},${t.cursor.ch};`;
   }
   return s + '|' + JSON.stringify(settings);
 }
@@ -7806,16 +7854,26 @@ function persistSession(immediate) {
     if (sig === _lastSavedSig) return;      // nothing changed — skip the IDB write
     _lastSavedSig = sig;
 
-    if (!immediate) writeLS();
-
-    idbSet(LS_TABS, tabData)
-      .then(() => idbSet(LS_ACTIVE, active))
-      .then(() => idbSet(LS_COUNTER, counter))
-      .then(() => idbSet(LS_SETTINGS, settings))
-      .then(() => idbSet(LS_SAVED_AT, savedAt))
+    // Fast path: ONE IndexedDB transaction for all five keys. The full tabs
+    // payload is no longer mirrored to localStorage on every save (that was a
+    // synchronous stringify + quota-risky write every 800 ms); only the small
+    // keys are mirrored. Full LS write remains the fallback if IDB fails, and
+    // the immediate (page-hide) path above always writes LS first.
+    idbSetMany([
+      [LS_TABS, tabData],
+      [LS_ACTIVE, active],
+      [LS_COUNTER, counter],
+      [LS_SETTINGS, settings],
+      [LS_SAVED_AT, savedAt],
+    ])
       .then(() => {
-        // keep settings mirrored in LS for fast path
-        try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch {}
+        try {
+          localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+          localStorage.setItem(LS_ACTIVE, active);
+          localStorage.setItem(LS_COUNTER, String(counter));
+          localStorage.setItem(LS_SAVED_AT, String(savedAt));
+          _lsSavedAt = savedAt;
+        } catch (e) {}
         flashSaveIndicator();
       })
       .catch(() => writeLS());
@@ -7970,6 +8028,8 @@ function rebuildTabsFromData(tabData, savedActive) {
       tabSize:           state.tabSize,
       indentWithTabs:    false,
       indentUnit:        state.tabSize,
+      viewportMargin:    50,
+      pollInterval:      300,
       extraKeys: {
         'Tab':       cm => cm.execCommand('indentMore'),
         'Shift-Tab': cm => cm.execCommand('indentLess'),
