@@ -479,6 +479,74 @@ body {
 .cm-s-npp .CodeMirror-focused .CodeMirror-selected { background: rgba(181,224,72,0.22); }
 .cm-s-npp .CodeMirror-scrollbar-filler, .cm-s-npp .CodeMirror-gutter-filler { background: #0e1013; }
 
+/* Notepad++ Dark — ported from N++'s official DarkModeDefault theme
+   (PowerEditor/installer/themes/DarkModeDefault.xml on GitHub, Zenburn-based):
+   bg #3F3F3F, fg #DCDCCC, keywords #DFC47D, types #CEDF99, numbers #8CD0D3,
+   strings #CC9393, comments #7F9F7F, operators #9F9D6D. */
+.cm-s-nppdark .CodeMirror-gutters { background: #363636; border-right: 1px solid #2b2b2b; }
+.cm-s-nppdark .CodeMirror-linenumber { color: #8a8a7a; }
+.cm-s-nppdark .CodeMirror-cursor { border-left: 2px solid #dcdccc; }
+.cm-s-nppdark .CodeMirror-activeline-background { background: rgba(255,255,255,0.05); }
+.cm-s-nppdark { background: #3f3f3f; color: #dcdccc; }
+.cm-s-nppdark .cm-keyword { color: #dfc47d; font-weight: bold; }
+.cm-s-nppdark .cm-atom { color: #dca3a3; }
+.cm-s-nppdark .cm-number { color: #8cd0d3; }
+.cm-s-nppdark .cm-def { color: #efef8f; }
+.cm-s-nppdark .cm-variable { color: #dcdccc; }
+.cm-s-nppdark .cm-variable-2 { color: #e3ceab; }
+.cm-s-nppdark .cm-variable-3, .cm-s-nppdark .cm-type { color: #cedf99; font-weight: bold; }
+.cm-s-nppdark .cm-comment { color: #7f9f7f; font-style: italic; }
+.cm-s-nppdark .cm-string { color: #cc9393; }
+.cm-s-nppdark .cm-string-2 { color: #c89191; }
+.cm-s-nppdark .cm-operator { color: #9f9d6d; font-weight: bold; }
+.cm-s-nppdark .cm-tag { color: #ffcfaF; }
+.cm-s-nppdark .cm-attribute { color: #dfc47d; }
+.cm-s-nppdark .cm-qualifier { color: #cedf99; }
+.cm-s-nppdark .cm-builtin { color: #ffebdd; }
+.cm-s-nppdark .cm-bracket { color: #dcdccc; }
+.cm-s-nppdark .cm-property { color: #e3ceab; }
+.cm-s-nppdark .cm-meta { color: #dfc47d; }
+.cm-s-nppdark .cm-header { color: #cedf99; font-weight: bold; }
+.cm-s-nppdark .cm-link { color: #8cd0d3; text-decoration: underline; }
+.cm-s-nppdark .cm-error { color: #dca3a3; background: rgba(220,163,163,0.16); }
+.cm-s-nppdark .CodeMirror-matchingbracket { outline: 1px solid #dfc47d; color: #dcdccc !important; }
+.cm-s-nppdark .CodeMirror-selected { background: rgba(223,196,125,0.18); }
+.cm-s-nppdark .CodeMirror-focused .CodeMirror-selected { background: rgba(223,196,125,0.25); }
+.cm-s-nppdark .CodeMirror-scrollbar-filler, .cm-s-nppdark .CodeMirror-gutter-filler { background: #363636; }
+
+/* Notepad++ Classic — N++'s traditional light styling: white editor, blue
+   bold keywords, navy operators, green numbers/comments, red strings. */
+.cm-s-nppclassic .CodeMirror-gutters { background: #f0f0f0; border-right: 1px solid #d4d4d4; }
+.cm-s-nppclassic .CodeMirror-linenumber { color: #808080; }
+.cm-s-nppclassic .CodeMirror-cursor { border-left: 2px solid #000000; }
+.cm-s-nppclassic .CodeMirror-activeline-background { background: rgba(0,0,255,0.04); }
+.cm-s-nppclassic { background: #ffffff; color: #000000; }
+.cm-s-nppclassic .cm-keyword { color: #0000ff; font-weight: bold; }
+.cm-s-nppclassic .cm-atom { color: #0080c0; }
+.cm-s-nppclassic .cm-number { color: #008000; }
+.cm-s-nppclassic .cm-def { color: #000080; font-weight: bold; }
+.cm-s-nppclassic .cm-variable { color: #000000; }
+.cm-s-nppclassic .cm-variable-2 { color: #000080; }
+.cm-s-nppclassic .cm-variable-3, .cm-s-nppclassic .cm-type { color: #000080; font-weight: bold; }
+.cm-s-nppclassic .cm-comment { color: #008000; font-style: italic; }
+.cm-s-nppclassic .cm-string { color: #ff0000; }
+.cm-s-nppclassic .cm-string-2 { color: #a31515; }
+.cm-s-nppclassic .cm-operator { color: #000080; }
+.cm-s-nppclassic .cm-tag { color: #0000ff; }
+.cm-s-nppclassic .cm-attribute { color: #800080; }
+.cm-s-nppclassic .cm-qualifier { color: #000080; }
+.cm-s-nppclassic .cm-builtin { color: #000080; }
+.cm-s-nppclassic .cm-bracket { color: #000000; }
+.cm-s-nppclassic .cm-property { color: #000000; }
+.cm-s-nppclassic .cm-meta { color: #808080; font-style: italic; }
+.cm-s-nppclassic .cm-header { color: #0000ff; font-weight: bold; }
+.cm-s-nppclassic .cm-link { color: #0000ff; text-decoration: underline; }
+.cm-s-nppclassic .cm-error { color: #ff0000; background: rgba(255,0,0,0.08); }
+.cm-s-nppclassic .CodeMirror-matchingbracket { outline: 1px solid #0000ff; color: #000000 !important; }
+.cm-s-nppclassic .CodeMirror-selected { background: rgba(0,0,255,0.14); }
+.cm-s-nppclassic .CodeMirror-focused .CodeMirror-selected { background: rgba(0,0,255,0.20); }
+.cm-s-nppclassic .CodeMirror-scrollbar-filler, .cm-s-nppclassic .CodeMirror-gutter-filler { background: #f0f0f0; }
+
 /* Light theme override */
 body.theme-light {
   --npp-bg: #ffffff;
@@ -3487,6 +3555,8 @@ function registerCustomModes() {
 
 const THEMES = [
   { id: 'npp', name: 'Npp' },
+  { id: 'nppdark', name: 'N++ Dark' },
+  { id: 'nppclassic', name: 'N++ Classic' },
   { id: 'dracula', name: 'Dracula' },
   { id: 'monokai', name: 'Monokai' },
   { id: 'nord', name: 'Nord' },

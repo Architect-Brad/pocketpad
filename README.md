@@ -13,7 +13,7 @@ A **mobile-first code editor** that runs entirely in the browser — multi-tab e
 
 | Area | What you get |
 |------|----------------|
-| **Editor** | Multi-tab CodeMirror, 20+ languages, find/replace, **hybrid autocomplete** (keywords · builtins · snippets · doc words), themes |
+| **Editor** | Multi-tab CodeMirror, 20+ languages, find/replace, **hybrid autocomplete** (keywords · builtins · snippets · doc words), themes (incl. **N++ Dark** / **N++ Classic**, inspired by Notepad++ — DarkModeDefault palette from their GitHub) |
 | **Files** | File tree with filter, drag-and-drop open, open folder (Chromium), save via File System Access, export ZIP |
 | **Run** | Remote code execution via **Judge0 CE** (default) + **Piston API** (custom URL/token) · local JS/Python fallback · HTML & Markdown preview |
 | **Assistant** | Offline NLP assistant, or an LLM (**Kilo Code free by default** — no key needed; Anthropic / OpenAI / Google AI Studio / Groq / OpenRouter / custom also supported) with **tool calling** — it can create files, insert and replace code, rename symbols, and run the program. Kilo free tier may log prompts for training: a visible warning and one-tap “Turn off” switch to the offline assistant. |
